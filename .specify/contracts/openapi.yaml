@@ -1,0 +1,61 @@
+openapi: 3.0.1
+info:
+  title: Likkle Jamaica MVP API
+  version: 0.1.0
+paths:
+  /auth/login:
+    post:
+      summary: Sign in / create session (Firebase client obtains token; backend verifies)
+  /merchants:
+    post:
+      summary: Create merchant onboarding (submit KYC)
+    get:
+      summary: List merchant (admin/owner)
+  /merchants/{id}/deals:
+    post:
+      summary: Create deal (merchant)
+    get:
+      summary: List merchant deals
+    put:
+      summary: Update deal
+    delete:
+      summary: Delete deal
+  /deals:
+    get:
+      summary: Public list of deals (filters: geo, category, q)
+  /checkout:
+    post:
+      summary: Create checkout session / PaymentIntent (returns clientSecret / orderId)
+  /orders/{id}:
+    get:
+      summary: Get order status
+  /orders/{id}/qr:
+    post:
+      summary: Generate QR for order (server signs token) 
+  /redeem:
+    post:
+      summary: Merchant redeems QR token (requires merchant auth) 
+  /payouts:
+    get:
+      summary: Merchant payout history
+    post:
+      summary: Admin trigger payout (or stub)
+  /referrals/{code}/claim:
+    post:
+      summary: Claim referral code (links accounts)
+components:
+  schemas:
+    Deal:
+      type: object
+      properties:
+        id: {type: string}
+        title: {type: string}
+        priceAmount: {type: number}
+        currency: {type: string}
+    Order:
+      type: object
+      properties:
+        id: {type: string}
+        status: {type: string}
+security:
+  - firebase: []

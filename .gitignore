@@ -1,0 +1,11 @@
+# root
+node_modules/
+pnpm-lock.yaml
+*.log
+.env*
+firebase-debug.log
+firestore-debug.log
+
+# app outputs
+apps/**/node_modules/
+functions/node_modules/

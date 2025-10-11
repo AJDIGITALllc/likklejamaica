@@ -1,0 +1,12 @@
+{
+  "name": "likkle-jamaica",
+  "private": true,
+  "scripts": {
+    "dev:mobile": "pnpm --filter @lj/mobile start",
+    "dev:web": "pnpm --filter @lj/web dev",
+    "dev:admin": "pnpm --filter @lj/admin dev"
+  },
+  "dependencies": {
+    "firebase": "^12.4.0"
+  }
+}

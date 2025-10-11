@@ -1,0 +1,23 @@
+{
+  "name": "@lj/functions",
+  "private": true,
+  "main": "lib/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "firebase emulators:start --only functions,firestore,auth",
+    "lint": "echo skip"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.6.0",
+    "firebase-functions": "^5.0.1",
+    "qrcode": "^1.5.3",
+    "stripe": "^16.0.0",
+    "ulid": "^2.3.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.9",
+    "@types/qrcode": "^1.5.5",
+    "typescript": "^5.5.4"
+  }
+}

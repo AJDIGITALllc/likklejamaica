@@ -1,5 +1,18 @@
 import Image from "next/image";
+/**
+ * @file This file defines the home page for the admin application.
+ * It displays the main content of the page, including a welcome message and links to resources.
+ */
 
+/**
+ * The home page component for the admin application.
+ *
+ * @remarks
+ * This component renders the main content of the home page,
+ * including the Next.js logo, getting started instructions, and links to documentation.
+ *
+ * @returns {JSX.Element} The home page component.
+ */
 export default function Home() {
   return (
     <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">

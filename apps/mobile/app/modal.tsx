@@ -1,9 +1,21 @@
-import { Link } from 'expo-router';
-import { StyleSheet } from 'react-native';
+import { Link } from "expo-router";
+import { StyleSheet } from "react-native";
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
+import { ThemedText } from "@/components/themed-text";
+import { ThemedView } from "@/components/themed-view";
+/**
+ * @file This file defines the Modal screen for the mobile application.
+ * It displays a simple modal with a title and a link to the home screen.
+ */
 
+/**
+ * The Modal screen component.
+ *
+ * @remarks
+ * This component is a simple modal screen that displays a title and a link to dismiss the modal and return to the home screen.
+ *
+ * @returns {JSX.Element} The Modal screen component.
+ */
 export default function ModalScreen() {
   return (
     <ThemedView style={styles.container}>
@@ -14,12 +26,14 @@ export default function ModalScreen() {
     </ThemedView>
   );
 }
-
+/**
+ * The styles for the Modal screen.
+ */
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     padding: 20,
   },
   link: {

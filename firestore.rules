@@ -1,6 +1,34 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} { allow read, write: if true; } // EMULATOR ONLY
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function hasAnalyticsConsent(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid)) &&
+        get(/databases/$(database)/documents/users/$(uid)).data.consent.analytics == true;
+    }
+
+    match /users/{uid} {
+      allow read, write: if isOwner(uid);
+    }
+
+    match /interactions/{uid}/events/{eventId} {
+      allow create: if isOwner(uid) && hasAnalyticsConsent(uid) &&
+        request.resource.data.eventId == eventId &&
+        request.resource.data.eventType is string;
+      allow read: if isOwner(uid);
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
   }
 }

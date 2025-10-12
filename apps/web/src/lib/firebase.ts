@@ -15,7 +15,10 @@ export const app = getApps()[0] || initializeApp(config);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 
-if (typeof window !== "undefined") {
-  connectAuthEmulator(auth, "http://127.0.0.1:9100", { disableWarnings: true });
-  connectFirestoreEmulator(db, "127.0.0.1", 8085);
+const shouldUseEmulator =
+  typeof window !== "undefined" && process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATOR === "true";
+
+if (shouldUseEmulator) {
+  connectAuthEmulator(auth, "http://127.0.0.1:9105", { disableWarnings: true });
+  connectFirestoreEmulator(db, "127.0.0.1", 8086);
 }

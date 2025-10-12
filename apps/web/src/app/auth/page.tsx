@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { auth } from "@/src/lib/firebase";
+import { auth } from "@/lib/firebase";
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
@@ -21,11 +21,10 @@ export default function AuthPage() {
   const recaptcha = useRef<RecaptchaVerifier>();
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
     if (!recaptcha.current && recaptchaDiv.current) {
       recaptcha.current = new RecaptchaVerifier(auth, recaptchaDiv.current, { size: "invisible" });
     }
-  }, []);
+  }, [auth]);
 
   const doEmailSignUp = async () => {
     try { setErrE(""); await createUserWithEmailAndPassword(auth, email, pass); }

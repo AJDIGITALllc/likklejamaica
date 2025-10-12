@@ -9,3 +9,4 @@ firestore-debug.log
 # app outputs
 apps/**/node_modules/
 functions/node_modules/
+\n# Ignore build artifacts\n/packages/core/dist

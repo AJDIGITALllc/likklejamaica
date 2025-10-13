@@ -9,6 +9,131 @@ const db = admin.firestore();
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string, { apiVersion: "2024-06-20" });
 
+export const onInteractionWrite = functions.firestore
+  .document("interactions/{interactionId}")
+  .onWrite(async (change, context) => {
+    const before = change.before.exists ? change.before.data() : null;
+    const after = change.after.exists ? change.after.data() : null;
+
+    functions.logger.info("Interaction document changed", {
+      interactionId: context.params.interactionId,
+      before,
+      after
+    });
+
+    if (!after) {
+      return;
+    }
+
+    const summaryRef = db.collection("interactionSummaries").doc(context.params.interactionId);
+    await summaryRef.set(
+      {
+        lastUpdatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        interaction: after
+      },
+      { merge: true }
+    );
+  });
+
+export const rebuildFeed = functions.pubsub.schedule("every 6 hours").onRun(async () => {
+  functions.logger.info("Rebuild feed task triggered");
+
+  const snapshot = await db.collection("feeds").get();
+  const docs = snapshot.docs;
+
+  const BATCH_SIZE = 450;
+  for (let i = 0; i < docs.length; i += BATCH_SIZE) {
+    const batch = db.batch();
+    const chunk = docs.slice(i, i + BATCH_SIZE);
+
+    chunk.forEach((doc) => {
+      batch.set(
+        doc.ref,
+        {
+          rebuiltAt: admin.firestore.FieldValue.serverTimestamp()
+        },
+        { merge: true }
+      );
+    });
+
+    await batch.commit();
+  }
+});
+
+export const metricsRollup = functions.pubsub.schedule("every 24 hours").onRun(async () => {
+  functions.logger.info("Metrics rollup task triggered");
+
+  const metricsRef = db.collection("metrics").doc("daily");
+  await metricsRef.set(
+    {
+      rolledUpAt: admin.firestore.FieldValue.serverTimestamp()
+    },
+    { merge: true }
+  );
+});
+
+export const logChatIntent = functions.https.onCall(async (data, context) => {
+  const { intent, metadata } = (data || {}) as { intent?: string; metadata?: Record<string, unknown> };
+
+  await db.collection("chatIntents").add({
+    intent: intent || "unknown",
+    metadata: metadata || null,
+    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    userId: context.auth?.uid || null
+  });
+
+  return { ok: true };
+});
+
+export const adPacing = functions.pubsub.schedule("every 5 minutes").onRun(async () => {
+  functions.logger.info("Ad pacing task triggered");
+
+  const adSettings = await db.collection("adSettings").limit(1).get();
+  if (adSettings.empty) {
+    return;
+  }
+
+  const doc = adSettings.docs[0];
+  await doc.ref.set(
+    {
+      lastPacedAt: admin.firestore.FieldValue.serverTimestamp()
+    },
+    { merge: true }
+  );
+});
+
+export const ingestEvent = functions.https.onRequest(async (req, res): Promise<void> => {
+  if (req.method !== "POST") {
+    res.status(405).json({ error: "method not allowed" });
+    return;
+  }
+
+  const authorization = req.headers.authorization || req.headers.Authorization;
+  if (typeof authorization !== "string" || !authorization.startsWith("Bearer ")) {
+    res.status(401).json({ error: "unauthorized" });
+    return;
+  }
+
+  const token = authorization.substring("Bearer ".length).trim();
+  try {
+    await admin.auth().verifyIdToken(token);
+  } catch (err) {
+    functions.logger.warn("Failed to verify ingestEvent token", err);
+    res.status(401).json({ error: "unauthorized" });
+    return;
+  }
+
+  const { type, payload } = (req.body || {}) as { type?: string; payload?: Record<string, unknown> };
+
+  await db.collection("events").add({
+    type: type || "unknown",
+    payload: payload || null,
+    receivedAt: admin.firestore.FieldValue.serverTimestamp()
+  });
+
+  res.json({ ok: true });
+});
+
 // POST /api/checkout/create
 export const checkoutCreate = functions.https.onRequest(
   async (req, res): Promise<void> => {

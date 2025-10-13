@@ -13,7 +13,10 @@ service cloud.firestore {
     // -------- Public read feed (clips) --------
     match /clips/{clipId} {
       allow read: if true; // Public content (consider geo throttling via Cloud Function, not rules)
-      allow create, update: if isSignedIn() && isOwner(request.resource.data.ownerId);
+      allow create: if isSignedIn() && isOwner(request.resource.data.ownerId);
+      allow update: if isSignedIn() &&
+                    isOwner(resource.data.ownerId) &&
+                    request.resource.data.ownerId == resource.data.ownerId;
       allow delete: if isSignedIn() && isOwner(resource.data.ownerId);
     }
 

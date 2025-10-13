@@ -1,29 +1,35 @@
 {
   "indexes": [
     {
-      "collectionGroup": "deals",
+      "collectionGroup": "clips",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "active", "order": "ASCENDING" },
-        { "fieldPath": "city", "order": "ASCENDING" },
-        { "fieldPath": "theme", "order": "ASCENDING" },
-        { "fieldPath": "endAt", "order": "DESCENDING" }
+        { "fieldPath": "createdAt", "order": "DESCENDING" },
+        { "fieldPath": "tags", "arrayConfig": "CONTAINS" }
       ]
     },
     {
-      "collectionGroup": "orders",
+      "collectionGroup": "clips",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "userId", "order": "ASCENDING" },
+        { "fieldPath": "score", "order": "DESCENDING" },
         { "fieldPath": "createdAt", "order": "DESCENDING" }
       ]
     },
     {
-      "collectionGroup": "merchants",
+      "collectionGroup": "feeds",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "status", "order": "ASCENDING" },
-        { "fieldPath": "geo.city", "order": "ASCENDING" }
+        { "fieldPath": "uid", "order": "ASCENDING" },
+        { "fieldPath": "score", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "interactions",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "clipId", "order": "ASCENDING" },
+        { "fieldPath": "ts", "order": "DESCENDING" }
       ]
     }
   ],

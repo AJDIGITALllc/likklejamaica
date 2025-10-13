@@ -146,3 +146,90 @@ export const redemptionVerify = functions.https.onRequest(
     }
   }
 );
+
+// ---------- 3.1 Feed Builder (triggered by interactions) ----------
+export const onInteractionWrite = functions.firestore
+  .document('interactions/{uid}/events/{eventId}')
+  .onCreate(async (snap, ctx) => {
+    const { uid } = ctx.params as { uid: string };
+    const ev = snap.data() as Record<string, unknown>;
+
+    // TODO: Update per-clip stats (aggregates)
+    // await db.doc(`clips/${ev.clipId as string}`).set({
+    //   stats: admin.firestore.FieldValue.increment(1)
+    // }, { merge: true });
+
+    // TODO: Recompute or enqueue a job to recompute the user's feed
+    await db.collection('jobs').add({
+      type: 'rebuildFeed',
+      uid,
+      ts: Date.now(),
+      clipId: (ev.clipId as string) ?? null,
+    });
+  });
+
+// ---------- 3.2 Rebuild Feed job (HTTP or queue processor) ----------
+export const rebuildFeed = functions.https.onRequest(async (req, res) => {
+  const uid = (req.query.uid as string) || '';
+  if (!uid) {
+    res.status(400).send('uid required');
+    return;
+  }
+
+  const clips = await db.collection('clips')
+    .orderBy('score', 'desc').orderBy('createdAt', 'desc').limit(200).get();
+
+  const feedCol = db.collection(`feeds/${uid}/items`);
+  const old = await feedCol.get();
+  const batch = db.batch();
+  old.forEach((d) => batch.delete(d.ref));
+
+  clips.docs.slice(0, 100).forEach((doc, i) => {
+    batch.set(feedCol.doc(doc.id), {
+      clipId: doc.id,
+      uid,
+      rank: i,
+      score: doc.get('score') ?? 0,
+      createdAt: doc.get('createdAt') ?? admin.firestore.FieldValue.serverTimestamp(),
+      isAd: false,
+    }, { merge: true });
+  });
+
+  await batch.commit();
+  res.send('ok');
+});
+
+// ---------- 3.3 Metrics Cron (scheduled) ----------
+export const metricsRollup = functions.pubsub.schedule('every 15 minutes').onRun(async () => {
+  // TODO: Aggregate recent interactions for trending clips, owner quality, tag CTR, etc.
+  // Write to materialized collections like analytics/trending, analytics/ownerScores
+});
+
+// ---------- 3.4 Chat Tools (callables for AI prompts/telemetry) ----------
+export const logChatIntent = functions.https.onCall(async (data, context) => {
+  if (!context.auth) {
+    throw new functions.https.HttpsError('unauthenticated', 'Sign in');
+  }
+  const { intent, clipId, freeText } = data as { intent?: string; clipId?: string; freeText?: string };
+  await db.collection('chatIntents').add({
+    uid: context.auth.uid,
+    intent: intent ?? null,
+    clipId: clipId ?? null,
+    freeText: freeText ?? '',
+    ts: admin.firestore.FieldValue.serverTimestamp(),
+  });
+  return { ok: true } as const;
+});
+
+// ---------- 3.5 Ad Pacing (scheduled) ----------
+export const adPacing = functions.pubsub.schedule('every 5 minutes').onRun(async () => {
+  // TODO: For each active campaign: compute next delivery window, cap, frequency.
+  // Write light-weight entries to feeds (or a separate ad queue) with isAd=true and bidBoost.
+});
+
+// ---------- 3.6 Webhook for client-side events (optional) ----------
+export const ingestEvent = functions.https.onRequest(async (_req, res) => {
+  // Accept batched client events when you don't want direct Firestore writes from client
+  // Validate, then write to interactions/{uid}/events
+  res.send('ok');
+});

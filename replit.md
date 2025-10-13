@@ -10,6 +10,27 @@ The platform emphasizes cultural authenticity with a bold, quirky brand identity
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Changes
+
+### Vercel to Replit Migration (October 13, 2025)
+- **Status**: ✅ Complete - App running successfully on Replit
+- **Environment**: Testing/Sandbox mode (team validation phase)
+- **Next Phase**: Production credentials for go-to-market launch
+
+**Migration Changes:**
+1. Configured Next.js apps to bind to 0.0.0.0:5000 for Replit compatibility
+2. Set up pnpm package manager and installed all dependencies
+3. Created TypeScript config for packages/core with bundler module resolution
+4. Fixed Firebase emulator ports (Auth: 9100, Firestore: 8085)
+5. Configured deployment for autoscale production hosting
+6. Secured environment variables in Replit Secrets (Firebase + Stripe)
+
+**Testing Environment:**
+- ✅ Stripe: Using **TEST keys** (sk_test_*)
+- ✅ Firebase: Connected with emulators for local testing
+- ✅ Web App: Running at http://localhost:5000
+- ✅ All secrets: Stored securely in Replit environment
+
 ## System Architecture
 
 ### Monorepo Structure

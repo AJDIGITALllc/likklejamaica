@@ -14,11 +14,11 @@
     },
     "auth": {
       "host": "127.0.0.1",
-      "port": 9105
+      "port": 9100
     },
     "firestore": {
       "host": "127.0.0.1",
-      "port": 8086
+      "port": 8085
     },
     "functions": {
       "host": "127.0.0.1",

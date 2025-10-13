@@ -1,0 +1,8 @@
+# Stripe & Firebase Event Matrix
+| Source | Event / Endpoint | Triggered By | Consumer (Function) | Payload / Side Effects | UI Impact | Owner |
+| --- | --- | --- | --- | --- | --- | --- |
+| Stripe | `payment_intent.succeeded` | Successful card confirmation for a deal/bundle. | `stripeWebhook` | Reads PaymentIntent metadata, updates matching `orders` doc to `status: "paid"`, writes `redemption` code + QR data. 【F:functions/src/index.ts†L73-L105】 | Should unlock order confirmation & QR wallet, but no surfaces exist. | Payments Backend |
+| Stripe | `charge.refunded` | Refund issued in Stripe. | `stripeWebhook` | Finds order by `paymentIntentId` and sets `status: "refunded"`. 【F:functions/src/index.ts†L96-L103】 | No customer/admin UI reflects refund status. | Payments Backend |
+| Firebase HTTPS | `checkoutCreate` | Client POST with `{ userId, itemType, itemId, currency }`. | `checkoutCreate` | Validates item, creates Stripe PaymentIntent, writes pending `orders` doc, returns `{ clientSecret, orderId }`. 【F:functions/src/index.ts†L12-L55】 | Checkout UI missing on web/mobile to handle response and confirm payment. | Product Checkout |
+| Firebase HTTPS | `redemptionVerify` | Merchant POST with QR `code` and `merchantId`. | `redemptionVerify` | Confirms order exists/unredeemed, flips status to `redeemed` with audit fields. 【F:functions/src/index.ts†L110-L142】 | Needs merchant scanner + success/error feedback; currently absent. | Merchant Ops |
+| Firebase HTTPS | `rebuildFeed` | Manual GET with `uid` query. | `rebuildFeed` | Rebuilds `feeds/{uid}/items` from top `clips` documents. 【F:functions/src/rebuildFeed.ts†L6-L22】 | No admin UI to invoke or monitor feed rebuilds. | Content/Discovery |

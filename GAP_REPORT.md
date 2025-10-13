@@ -1,0 +1,11 @@
+# Gap Report
+- [P1] Web checkout flow (`apps/web/src/app/checkout/page.tsx`) – no screen exists to call `checkoutCreate`, collect payment details, or surface Stripe errors even though the backend endpoint is ready. 【F:functions/src/index.ts†L12-L55】【F:apps/web/src/app/page.tsx†L1-L2】
+- [P1] Customer order wallet (`apps/web/src/app/orders/[id]/page.tsx`, `apps/mobile/app/orders/index.tsx`) – no UI to read `orders` documents or show QR codes generated post-payment. 【F:functions/src/index.ts†L73-L105】
+- [P1] Merchant redemption scanner (`apps/mobile/app/merchant/redemption.tsx`) – need camera/QR scan to call `redemptionVerify` and show success/error states. 【F:functions/src/index.ts†L110-L142】
+- [P1] Seller KYC onboarding (`apps/web/src/app/merchant/onboarding/page.tsx`, `apps/mobile/app/merchant/onboarding.tsx`) – no collection forms for identity/Stripe Connect setup. 【F:apps/mobile/app/merchant/new.tsx†L6-L30】
+- [P1] Admin console build-out (`apps/admin/src/app/**`) – current app is starter template without dashboards, moderation queues, or payout controls. 【F:apps/admin/src/app/page.tsx†L1-L60】
+- [P1] Mobile customer discovery (`apps/mobile/app/(tabs)/index.tsx`) – tab uses Expo tutorial instead of Firestore-driven deal feed; needs list, filters, and detail views. 【F:apps/mobile/app/(tabs)/index.tsx†L1-L64】
+- [P1] Pricing normalization – align seller input (cents) with checkout multiplier to avoid 100x overcharge by storing prices consistently. 【F:apps/mobile/app/merchant/new.tsx†L14-L21】【F:functions/src/index.ts†L22-L45】
+- [P2] Support/help surfaces (`apps/web/src/app/support/page.tsx`, `apps/mobile/app/support/index.tsx`) – no routes for FAQs or contact even though customer journey requires support. 【F:apps/web/src/app/page.tsx†L1-L2】
+- [P2] Chat backend integration – `ChatScreen` calls undefined `logChatIntent`; need function stub under `functions/src/chat/logChatIntent.ts` and client error handling. 【F:apps/mobile/app/chat/ChatScreen.tsx†L1-L20】
+- [P2] Error handling scaffolding – wrap Firestore/Stripe calls with user-visible error states and retries on deals list, merchant form, and future checkout. 【F:apps/web/src/app/deals/page.tsx†L12-L38】【F:apps/mobile/app/merchant/new.tsx†L11-L29】

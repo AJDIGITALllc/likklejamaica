@@ -1,4 +1,11 @@
 packages:
-  - "apps/*"
-  - "packages/*"
-  - "functions"
+  - apps/*
+  - packages/*
+  - functions
+
+ignoredBuiltDependencies:
+  - '@firebase/util'
+  - '@tailwindcss/oxide'
+  - protobufjs
+  - sharp
+  - unrs-resolver

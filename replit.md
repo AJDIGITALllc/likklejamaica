@@ -1,0 +1,92 @@
+# Likkle Jamaica
+
+## Overview
+
+Likkle Jamaica is a vertical Groupon-style marketplace for authentic Jamaican deals across Jamaica and diaspora hubs (Kingston, Montego Bay, Miami, NYC). It's a mobile-first platform built as a monorepo with three applications: a consumer mobile app (Expo React Native), a consumer web app (Next.js), and an admin console (Next.js). The system enables merchants to create and manage deals, consumers to purchase and redeem them via QR codes, and admins to verify merchants and manage payouts.
+
+The platform emphasizes cultural authenticity with a bold, quirky brand identity using Jamaican flag colors (green, yellow, black) and supports cross-border transactions with multi-currency handling.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Monorepo Structure
+The project uses a pnpm workspace-based monorepo with three main application categories:
+- **Consumer Apps**: Mobile (Expo) at `apps/mobile/` and Web (Next.js) at `apps/web/`
+- **Admin Console**: Next.js application at `apps/admin/`
+- **Shared Packages**: Core utilities at `packages/core/` and UI theme at `packages/ui/`
+- **Backend Services**: Firebase Cloud Functions at `functions/`
+
+This structure allows code sharing while maintaining separation of concerns between consumer-facing apps and administrative tools.
+
+### Firebase Backend Architecture
+**Decision**: Use Firebase as the primary backend platform  
+**Rationale**: Provides integrated authentication, real-time database, serverless functions, and file storage without managing infrastructure. Reduces operational overhead for a marketplace MVP.  
+**Components**:
+- **Firestore**: NoSQL document database for deals, merchants, orders, users, and transactions
+- **Cloud Functions**: Serverless backend for Stripe webhooks, QR validation, payout processing
+- **Authentication**: Email and phone OTP-based user authentication
+- **Storage**: Merchant KYC document uploads and deal images
+- **Emulators**: Local development environment configured for auth, firestore, and functions
+
+### Data Model Design
+**Core Collections**:
+- **Users**: User profiles with wallet balances and referral codes
+- **Merchants**: Business profiles with KYC status, Stripe account linkage, and verification state
+- **Deals**: Individual offers with pricing, inventory, location, and time constraints
+- **Bundles**: Multi-deal packages with aggregated pricing
+- **Orders**: Purchase records linking users to deals/bundles with QR tokens
+- **QRTokens**: Signed redemption tokens with TTL and consumption tracking
+- **Payouts**: Merchant earnings with fee calculations and transfer status
+
+**Key Indexes** (defined in `firestore.indexes.json`):
+- Deals by active status, city, theme, and end date (for geo-filtered feeds)
+- Orders by userId and createdAt (for user order history)
+- Merchants by status and city (for admin verification workflows)
+
+### Payment Processing Architecture
+**Decision**: Stripe Connect for payment processing and merchant payouts  
+**Rationale**: Handles complex marketplace payment flows including split payments, multi-currency support, and compliance requirements. Provides webhook infrastructure for async payment confirmation.  
+**Flow**:
+1. Consumer checkout creates Stripe PaymentIntent via Cloud Function
+2. Frontend collects payment using Stripe.js client
+3. Webhook confirms payment and creates order in Firestore
+4. QR code generated and stored with order
+5. Merchant redemption validates QR and updates order status
+6. Payout eligibility calculated based on redeemed orders minus platform fees
+
+### QR Redemption System
+**Decision**: Server-verified QR codes with online validation  
+**Rationale**: Prevents fraud by requiring real-time verification against Firestore. Each QR contains a signed token that can only be consumed once.  
+**Implementation**: Cloud Function generates unique QR tokens using ULID, stores them with TTL, and validates merchant authority during redemption. Supports bundle redemption with single QR covering multiple items.
+
+### Authentication & Authorization
+**Decision**: Firebase Authentication with email and phone OTP  
+**Rationale**: Multi-factor authentication improves security for financial transactions. Firebase Auth integrates seamlessly with Firestore security rules.  
+**Security**: Firestore rules enforce least-privilege access - users only read/write their own orders, merchants only manage their deals, admins have elevated permissions for verification and payout workflows.
+
+### Multi-Application Frontend Strategy
+**Mobile**: Expo React Native with file-based routing (expo-router)  
+**Web**: Next.js 15 with App Router and Turbopack for fast development  
+**Admin**: Separate Next.js instance to isolate administrative features  
+**Shared Code**: Firebase client initialization and theme tokens exported from `packages/core/` and `packages/ui/`
+
+**Rationale**: Expo provides cross-platform mobile development with native performance. Next.js offers server-side rendering and static generation for SEO and performance. Shared packages prevent code duplication while allowing each app to optimize for its platform.
+
+### Search & Discovery
+**Decision**: Algolia for deal search (planned integration per spec)  
+**Rationale**: Provides fast, typo-tolerant search with geo-filtering and faceted navigation. Indexing pipeline updates on deal CRUD operations.  
+**Alternative Considered**: Firestore queries alone - rejected due to limited full-text search and complex filtering requirements.
+
+### Cross-Border Considerations
+**Currency Handling**: Base accounting in USD, display in user locale (JMD/USD) with real-time FX rates  
+**Payouts**: Stripe Connect primary with planned Wise integration for Jamaica-specific transfers  
+**Compliance**: KYC requirements for merchants include business documentation and tax ID collection
+
+### Development Workflow
+**Local Development**: Firebase emulators for auth, Firestore, and functions with hot reload  
+**Package Management**: pnpm workspaces for efficient dependency management across monorepo  
+**Build Tools**: Turbopack (Next.js) and Metro (Expo) for fast builds  
+**TypeScript**: Strict mode enabled across all packages for type safety

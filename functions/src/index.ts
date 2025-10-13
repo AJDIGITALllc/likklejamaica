@@ -39,19 +39,25 @@ export const rebuildFeed = functions.pubsub.schedule("every 6 hours").onRun(asyn
   functions.logger.info("Rebuild feed task triggered");
 
   const snapshot = await db.collection("feeds").get();
-  const batch = db.batch();
+  const docs = snapshot.docs;
 
-  snapshot.docs.forEach((doc) => {
-    batch.set(
-      doc.ref,
-      {
-        rebuiltAt: admin.firestore.FieldValue.serverTimestamp()
-      },
-      { merge: true }
-    );
-  });
+  const BATCH_SIZE = 450;
+  for (let i = 0; i < docs.length; i += BATCH_SIZE) {
+    const batch = db.batch();
+    const chunk = docs.slice(i, i + BATCH_SIZE);
 
-  await batch.commit();
+    chunk.forEach((doc) => {
+      batch.set(
+        doc.ref,
+        {
+          rebuiltAt: admin.firestore.FieldValue.serverTimestamp()
+        },
+        { merge: true }
+      );
+    });
+
+    await batch.commit();
+  }
 });
 
 export const metricsRollup = functions.pubsub.schedule("every 24 hours").onRun(async () => {
@@ -99,6 +105,21 @@ export const adPacing = functions.pubsub.schedule("every 5 minutes").onRun(async
 export const ingestEvent = functions.https.onRequest(async (req, res): Promise<void> => {
   if (req.method !== "POST") {
     res.status(405).json({ error: "method not allowed" });
+    return;
+  }
+
+  const authorization = req.headers.authorization || req.headers.Authorization;
+  if (typeof authorization !== "string" || !authorization.startsWith("Bearer ")) {
+    res.status(401).json({ error: "unauthorized" });
+    return;
+  }
+
+  const token = authorization.substring("Bearer ".length).trim();
+  try {
+    await admin.auth().verifyIdToken(token);
+  } catch (err) {
+    functions.logger.warn("Failed to verify ingestEvent token", err);
+    res.status(401).json({ error: "unauthorized" });
     return;
   }
 

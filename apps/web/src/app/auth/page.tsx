@@ -9,44 +9,79 @@ import {
   ConfirmationResult,
 } from "firebase/auth";
 
+const getErrorMessage = (error: unknown): string => {
+  if (error instanceof Error) {
+    return error.message;
+  }
+  try {
+    return JSON.stringify(error);
+  } catch {
+    return String(error);
+  }
+};
+
 export default function AuthPage() {
   // Email/password
-  const [email, setEmail] = useState(""); const [pass, setPass] = useState(""); const [errE, setErrE] = useState<string>("");
+  const [email, setEmail] = useState("");
+  const [pass, setPass] = useState("");
+  const [errE, setErrE] = useState<string>("");
 
   // Phone OTP
-  const [phone, setPhone] = useState(""); const [otp, setOtp] = useState("");
-  const [confirm, setConfirm] = useState<ConfirmationResult|null>(null);
+  const [phone, setPhone] = useState("");
+  const [otp, setOtp] = useState("");
+  const [confirm, setConfirm] = useState<ConfirmationResult | null>(null);
   const [errP, setErrP] = useState<string>("");
   const recaptchaDiv = useRef<HTMLDivElement>(null);
-  const recaptcha = useRef<RecaptchaVerifier>();
+  const recaptcha = useRef<RecaptchaVerifier | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (!recaptcha.current && recaptchaDiv.current) {
-      recaptcha.current = new RecaptchaVerifier(auth, recaptchaDiv.current, { size: "invisible" });
+      recaptcha.current = new RecaptchaVerifier(auth, recaptchaDiv.current, {
+        size: "invisible",
+      });
     }
   }, []);
 
   const doEmailSignUp = async () => {
-    try { setErrE(""); await createUserWithEmailAndPassword(auth, email, pass); }
-    catch (e:any){ setErrE(e.message); }
+    try {
+      setErrE("");
+      await createUserWithEmailAndPassword(auth, email, pass);
+    } catch (error: unknown) {
+      setErrE(getErrorMessage(error));
+    }
   };
   const doEmailSignIn = async () => {
-    try { setErrE(""); await signInWithEmailAndPassword(auth, email, pass); }
-    catch (e:any){ setErrE(e.message); }
+    try {
+      setErrE("");
+      await signInWithEmailAndPassword(auth, email, pass);
+    } catch (error: unknown) {
+      setErrE(getErrorMessage(error));
+    }
   };
 
   const sendOtp = async () => {
     try {
       setErrP("");
       if (!recaptcha.current) return;
-      const c = await signInWithPhoneNumber(auth, phone, recaptcha.current);
-      setConfirm(c);
-    } catch(e:any){ setErrP(e.message); }
+      const confirmation = await signInWithPhoneNumber(
+        auth,
+        phone,
+        recaptcha.current
+      );
+      setConfirm(confirmation);
+    } catch (error: unknown) {
+      setErrP(getErrorMessage(error));
+    }
   };
   const verifyOtp = async () => {
-    try { setErrP(""); if (!confirm) return; await confirm.confirm(otp); }
-    catch(e:any){ setErrP(e.message); }
+    try {
+      setErrP("");
+      if (!confirm) return;
+      await confirm.confirm(otp);
+    } catch (error: unknown) {
+      setErrP(getErrorMessage(error));
+    }
   };
 
   return (

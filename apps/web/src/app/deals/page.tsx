@@ -1,7 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
 import { db } from "@/src/lib/firebase";
-import { collection, getDocs, query, where, orderBy, limit } from "firebase/firestore";
+import {
+  collection,
+  getDocs,
+  query,
+  where,
+  orderBy,
+  limit,
+} from "firebase/firestore";
 
 type Deal = { id:string; title:string; price?:number; active?:boolean };
 
@@ -18,7 +25,20 @@ export default function DealsPage() {
         limit(50)
       );
       const snap = await getDocs(q);
-      setDeals(snap.docs.map(d => ({ id: d.id, ...(d.data() as any) })));
+      const nextDeals = snap.docs.map((doc): Deal => {
+        const data = doc.data();
+        const price = typeof data.price === "number" ? data.price : undefined;
+        const active =
+          typeof data.active === "boolean" ? data.active : undefined;
+
+        return {
+          id: doc.id,
+          title: typeof data.title === "string" ? data.title : doc.id,
+          price,
+          active,
+        };
+      });
+      setDeals(nextDeals);
       setLoading(false);
     })();
   }, []);

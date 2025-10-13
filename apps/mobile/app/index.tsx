@@ -5,10 +5,6 @@ export default function Home(){
     <Text style={{fontSize:20,fontWeight:'bold'}}>Likkle Jamaica (Mobile)</Text>
     <Link href="/(auth)/auth">Auth</Link>
     <Link href="/merchant/new">Create Deal</Link>
+    <Link href="/chat/ChatScreen">Open Chat</Link>
   </View>;
 }
-
-/* Quick link to chat */
-import { Link } from 'expo-router';
-/* inside your component’s return add: */
-// <Link href="/chat/ChatScreen">Open Chat</Link>

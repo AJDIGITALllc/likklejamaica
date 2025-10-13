@@ -146,3 +146,5 @@ export const redemptionVerify = functions.https.onRequest(
     }
   }
 );
+
+export * from "./rebuildFeed";

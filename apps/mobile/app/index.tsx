@@ -7,3 +7,8 @@ export default function Home(){
     <Link href="/merchant/new">Create Deal</Link>
   </View>;
 }
+
+/* Quick link to chat */
+import { Link } from 'expo-router';
+/* inside your component’s return add: */
+// <Link href="/chat/ChatScreen">Open Chat</Link>

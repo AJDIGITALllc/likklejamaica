@@ -106,6 +106,21 @@ function enforceRateLimit(userId: string): { allowed: true } | { allowed: false;
   return { allowed: false, retryAfterMs };
 }
 
+function extractBearerToken(authorization?: string | string[]): string | null {
+  if (!authorization) {
+    return null;
+  }
+  const header = Array.isArray(authorization) ? authorization[0] : authorization;
+  if (!header) {
+    return null;
+  }
+  const parts = header.split(" ");
+  if (parts.length !== 2 || parts[0].toLowerCase() !== "bearer") {
+    return null;
+  }
+  return parts[1];
+}
+
 const ORDER_ALLOWED_TRANSITIONS: Record<string, readonly string[]> = {
   requires_payment: ["paid"],
   paid: ["redeemed", "refunded"],
@@ -125,8 +140,30 @@ export const ingestInteraction = functions.https.onRequest(
       return;
     }
 
-    const { userId, eventId, eventType, payload, timestamp } = req.body || {};
-    if (!userId || !eventId || !eventType) {
+    const token = extractBearerToken(req.headers.authorization);
+    if (!token) {
+      res.status(401).json({ error: "unauthenticated" });
+      return;
+    }
+
+    let decodedToken: admin.auth.DecodedIdToken;
+    try {
+      decodedToken = await admin.auth().verifyIdToken(token);
+    } catch (error) {
+      log.warn("interaction_auth_failed", { requestId, error: (error as Error).message });
+      res.status(401).json({ error: "invalid_token" });
+      return;
+    }
+
+    const userId = decodedToken.uid;
+    const requestUserId = req.body?.userId;
+    if (requestUserId && requestUserId !== userId) {
+      res.status(403).json({ error: "user_mismatch" });
+      return;
+    }
+
+    const { eventId, eventType, payload, timestamp } = req.body || {};
+    if (!eventId || !eventType) {
       res.status(400).json({ error: "missing_fields" });
       return;
     }

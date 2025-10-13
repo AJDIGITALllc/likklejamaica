@@ -26,6 +26,11 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    match /deals/{dealId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     match /{document=**} {
       allow read: if isSignedIn();
       allow write: if false;

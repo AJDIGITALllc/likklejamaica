@@ -147,3 +147,4 @@ export const redemptionVerify = functions.https.onRequest(
   }
 );
 export { rebuildFeed } from './rebuildFeed';
+export { logChatIntent } from './logChatIntent';

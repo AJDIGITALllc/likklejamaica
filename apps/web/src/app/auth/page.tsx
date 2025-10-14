@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { auth } from "@/src/lib/firebase";
+import { auth } from "@/lib/firebase";
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
@@ -18,7 +18,7 @@ export default function AuthPage() {
   const [confirm, setConfirm] = useState<ConfirmationResult|null>(null);
   const [errP, setErrP] = useState<string>("");
   const recaptchaDiv = useRef<HTMLDivElement>(null);
-  const recaptcha = useRef<RecaptchaVerifier>();
+  const recaptcha = useRef<RecaptchaVerifier | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;

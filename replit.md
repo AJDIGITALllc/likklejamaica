@@ -120,6 +120,9 @@ Preferred communication style: Simple, everyday language.
 - ✅ **Scheduled push notifications** with 5-minute cron processing
 - ✅ **Transaction history** pages for web and mobile
 - ✅ **Welcome bonus** ($5 auto on signup) and **first purchase bonus** ($3)
+- ✅ **Social engagement** (likes, reviews, shares) with Instagram-style interactions
+- ✅ **Discovery feed** with horizontal partner carousel
+- ✅ **Star rating system** (5-star reviews with rolling averages)
 
 ## System Architecture
 

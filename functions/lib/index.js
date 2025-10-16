@@ -36,7 +36,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getReferralStats = exports.applyReferralCode = exports.generateReferralCode = exports.processScheduledNotifications = exports.schedulePushNotification = exports.awardFirstPurchaseBonus = exports.awardWelcomeBonus = exports.awardCampaignCredits = exports.walletBalance = exports.walletSpend = exports.transferCredits = exports.sendDealPush = exports.onDealCreated = exports.onOrderWrite = exports.recommendNearby = exports.stripeWebhookRevShare = exports.checkoutCreateRevShare = exports.rebuildFeed = exports.redemptionVerify = exports.stripeWebhook = exports.checkoutCreate = void 0;
+exports.getPartnerCarousel = exports.recordShare = exports.addReview = exports.toggleLike = exports.getReferralStats = exports.applyReferralCode = exports.generateReferralCode = exports.processScheduledNotifications = exports.schedulePushNotification = exports.awardFirstPurchaseBonus = exports.awardWelcomeBonus = exports.awardCampaignCredits = exports.walletBalance = exports.walletSpend = exports.transferCredits = exports.sendDealPush = exports.onDealCreated = exports.onOrderWrite = exports.recommendNearby = exports.stripeWebhookRevShare = exports.checkoutCreateRevShare = exports.rebuildFeed = exports.redemptionVerify = exports.stripeWebhook = exports.checkoutCreate = void 0;
 const admin = __importStar(require("firebase-admin"));
 const functions = __importStar(require("firebase-functions"));
 const stripe_1 = __importDefault(require("stripe"));
@@ -194,3 +194,9 @@ var referrals_1 = require("./referrals");
 Object.defineProperty(exports, "generateReferralCode", { enumerable: true, get: function () { return referrals_1.generateReferralCode; } });
 Object.defineProperty(exports, "applyReferralCode", { enumerable: true, get: function () { return referrals_1.applyReferralCode; } });
 Object.defineProperty(exports, "getReferralStats", { enumerable: true, get: function () { return referrals_1.getReferralStats; } });
+// Social features (likes, reviews, shares, carousel)
+var social_1 = require("./social");
+Object.defineProperty(exports, "toggleLike", { enumerable: true, get: function () { return social_1.toggleLike; } });
+Object.defineProperty(exports, "addReview", { enumerable: true, get: function () { return social_1.addReview; } });
+Object.defineProperty(exports, "recordShare", { enumerable: true, get: function () { return social_1.recordShare; } });
+Object.defineProperty(exports, "getPartnerCarousel", { enumerable: true, get: function () { return social_1.getPartnerCarousel; } });

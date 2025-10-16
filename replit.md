@@ -54,10 +54,22 @@ Preferred communication style: Simple, everyday language.
 - `/` - Homepage with hero and featured deals
 - `/deals` - Browse all deals with filters
 - `/deals/[id]` - Individual deal detail pages
+- `/checkout/[dealId]` - Stripe checkout flow with QR code generation
 - `/chat` - AI chat assistant for deal discovery
 - `/profile` - User profile, wallet, order history
 - `/search` - Advanced search with filters
+- `/merchant` - Merchant dashboard for creating/managing deals
 - `/auth` - Authentication (ready for Firebase)
+
+**Complete Features:**
+- ✅ End-to-end purchase flow (browse → detail → checkout → QR code)
+- ✅ Merchant onboarding and deal creation
+- ✅ AI-powered deal discovery
+- ✅ User wallet and transaction history
+- ✅ Advanced search and filtering
+- ✅ Mobile-responsive across all pages
+- ✅ Stripe test mode integration
+- ✅ QR code redemption system
 
 ## System Architecture
 

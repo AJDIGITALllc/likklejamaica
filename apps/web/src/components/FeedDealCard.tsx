@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { httpsCallable, getFunctions } from "firebase/functions";
+import ReviewModal from "./ReviewModal";
 
 type Props = { deal: any };
 
@@ -8,10 +9,11 @@ export default function FeedDealCard({ deal }: Props) {
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(deal.likeCount || 0);
   const [shareCount, setShareCount] = useState(deal.shareCount || 0);
+  const [showReview, setShowReview] = useState(false);
 
   const toggle = async () => {
     setLiked((v) => !v);
-    setLikeCount((n) => n + (liked ? -1 : +1));
+    setLikeCount((n: number) => n + (liked ? -1 : +1));
     const fn = httpsCallable(getFunctions(), "toggleLike");
     await fn({ dealId: deal.id });
   };
@@ -19,7 +21,7 @@ export default function FeedDealCard({ deal }: Props) {
   const share = async () => {
     try {
       await navigator.share?.({ title: deal.title, url: `${window.location.origin}/deals/${deal.id}` });
-      setShareCount((n) => n + 1);
+      setShareCount((n: number) => n + 1);
     } catch {}
     const fn = httpsCallable(getFunctions(), "recordShare");
     await fn({ dealId: deal.id, channel: "web-share" });
@@ -37,7 +39,7 @@ export default function FeedDealCard({ deal }: Props) {
       )}
       <p className="text-gray-600 mb-3">{deal.subtitle}</p>
       
-      <div className="flex items-center gap-4 text-sm">
+      <div className="flex items-center gap-4 text-sm flex-wrap">
         <button 
           onClick={toggle}
           className="flex items-center gap-1 hover:text-red-600 transition"
@@ -54,6 +56,14 @@ export default function FeedDealCard({ deal }: Props) {
           <span>Share ({shareCount})</span>
         </button>
         
+        <button
+          onClick={() => setShowReview(true)}
+          className="flex items-center gap-1 hover:text-green-700 transition"
+        >
+          <span>✎</span>
+          <span>Review</span>
+        </button>
+        
         <div className="flex items-center gap-1 text-yellow-500">
           <span>★</span>
           <span>{deal?.reviewStats?.avg?.toFixed?.(1) ?? "—"}</span>
@@ -67,6 +77,13 @@ export default function FeedDealCard({ deal }: Props) {
           View Deal
         </a>
       </div>
+
+      <ReviewModal
+        open={showReview}
+        onClose={() => setShowReview(false)}
+        dealId={deal.id}
+        onSubmitted={() => {}}
+      />
     </div>
   );
 }

@@ -11,7 +11,7 @@ export default function FeedDealCard({ deal }: { deal: any }) {
 
   const toggleLike = async () => {
     setLiked((v) => !v);
-    setLikeCount((n) => n + (liked ? -1 : +1));
+    setLikeCount((n: number) => n + (liked ? -1 : +1));
     await httpsCallable(fx, "toggleLike")({ dealId: deal.id });
   };
 

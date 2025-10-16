@@ -1,0 +1,155 @@
+Here’s the web review modal you can drop in (Next.js App Router). It calls the same addReview callable and updates deal aggregates.
+
+⸻
+
+1) apps/web/src/components/ReviewModal.tsx
+
+@'
+"use client";
+import { useState } from "react";
+import { getFunctions, httpsCallable } from "firebase/functions";
+
+export default function ReviewModal({
+  open, onClose, dealId, onSubmitted,
+}: {
+  open: boolean;
+  onClose: () => void;
+  dealId: string;
+  onSubmitted?: () => void;
+}) {
+  const [rating, setRating] = useState(5);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const fx = getFunctions();
+
+  const submit = async () => {
+    try {
+      setBusy(true);
+      await httpsCallable(fx, "addReview")({ dealId, rating, text });
+      setText(""); setRating(5);
+      onSubmitted?.();
+      onClose();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!open) return null;
+  return (
+    <div style={backdrop} onClick={onClose}>
+      <div style={sheet} onClick={(e) => e.stopPropagation()}>
+        <h3 style={{margin:0}}>Rate this deal</h3>
+        <div style={{ display:"flex", gap:8, marginTop:12 }}>
+          {[1,2,3,4,5].map(n => (
+            <button key={n} onClick={()=>setRating(n)} style={starBtn}>
+              <span style={{ fontSize:26, color: n<=rating ? "#f5a623" : "#ccc" }}>
+                {n<=rating ? "★" : "☆"}
+              </span>
+            </button>
+          ))}
+        </div>
+        <textarea
+          value={text}
+          onChange={(e)=>setText(e.target.value)}
+          placeholder="Add a quick review (optional)"
+          rows={4}
+          style={ta}
+        />
+        <div style={{ display:"flex", justifyContent:"flex-end", gap:8 }}>
+          <button onClick={onClose} disabled={busy} style={ghost}>Cancel</button>
+          <button onClick={submit} disabled={busy} style={primary}>
+            {busy ? "Submitting..." : "Submit"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const backdrop: React.CSSProperties = { position:"fixed", inset:0, background:"rgba(0,0,0,0.35)", display:"grid", placeItems:"end center", padding:"8vh 16px" };
+const sheet: React.CSSProperties = { width:"100%", maxWidth:520, background:"#fff", borderRadius:12, padding:16, boxShadow:"0 10px 30px rgba(0,0,0,0.2)" };
+const starBtn: React.CSSProperties = { background:"transparent", border:"none", cursor:"pointer", padding:0 };
+const ta: React.CSSProperties = { marginTop:12, width:"100%", border:"1px solid #e5e7eb", borderRadius:8, padding:10, resize:"vertical" };
+const ghost: React.CSSProperties = { padding:"8px 14px", borderRadius:8, background:"#eee", border:"1px solid #e5e7eb" };
+const primary: React.CSSProperties = { padding:"8px 14px", borderRadius:8, background:"#111827", color:"#fff", border:"1px solid #111827" };
+'@ | Set-Content "apps/web/src/components/ReviewModal.tsx"
+
+
+⸻
+
+2) Patch your web DealCard to show the modal
+
+If you have a DealCard component, replace it with this minimal version (or adapt the button + state):
+
+@'
+"use client";
+import { useState } from "react";
+import ReviewModal from "@/components/ReviewModal";
+
+export default function DealCard({ deal }: { deal: any }) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div style={{ background:"#fff", borderRadius:12, padding:16, margin:"12px 0", boxShadow:"0 1px 2px rgba(0,0,0,0.06)" }}>
+      <h3 style={{margin:"0 0 6px"}}>{deal.title}</h3>
+      {deal.image && <img src={deal.image} alt="" style={{ width:"100%", borderRadius:10, marginTop:8 }} />}
+      <p style={{ color:"#6b7280", marginTop:8 }}>{deal.subtitle}</p>
+
+      <div style={{ display:"flex", gap:12, alignItems:"center", marginTop:12, flexWrap:"wrap" }}>
+        <button onClick={()=>setOpen(true)} style={{ padding:"8px 12px", borderRadius:8, border:"1px solid #e5e7eb" }}>✎ Review</button>
+        <span style={{ color:"#6b7280" }}>
+          ★ {deal?.reviewStats?.avg?.toFixed?.(1) ?? "—"} ({deal?.reviewStats?.count ?? 0})
+        </span>
+      </div>
+
+      <ReviewModal
+        open={open}
+        onClose={()=>setOpen(false)}
+        dealId={deal.id}
+        onSubmitted={()=>{/* optionally refetch deal */}}
+      />
+    </div>
+  );
+}
+'@ | Set-Content "apps/web/src/components/DealCard.tsx"
+
+If your app currently renders deals directly in a page (e.g., apps/web/src/app/deals/page.tsx), import and use this DealCard for each deal.
+
+Example (simplified list render):
+
+@'
+"use client";
+import { useEffect, useState } from "react";
+import { collection, getDocs, query, where, limit, orderBy } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import DealCard from "@/components/DealCard";
+
+export default function DealsPage() {
+  const [deals, setDeals] = useState<any[]>([]);
+  useEffect(() => {
+    (async () => {
+      const q = query(collection(db, "deals"), where("active","==",true), orderBy("createdAt","desc"), limit(20));
+      const snap = await getDocs(q);
+      setDeals(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+    })();
+  }, []);
+  return <div style={{ maxWidth: 720, margin:"24px auto", padding:"0 16px" }}>
+    {deals.map(d => <DealCard key={d.id} deal={d} />)}
+  </div>;
+}
+'@ | Set-Content "apps/web/src/app/deals/page.tsx"
+
+Ensure your Firebase client import path is correct for your repo (use @/lib/firebase if that’s where db is exported).
+
+⸻
+
+3) Run it
+
+pnpm --filter @lj/web dev
+
+Open /deals, click ✎ Review, select stars, submit.
+Firestore will get:
+	•	deals/{dealId}/reviews/{autoId}
+	•	deals/{dealId}.reviewStats = { count, sum, avg }
+
+That’s it!

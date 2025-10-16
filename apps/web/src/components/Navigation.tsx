@@ -20,8 +20,8 @@ export default function Navigation() {
             <Link href="/deals" className="hover:text-yellow-400 transition">
               Deals
             </Link>
-            <Link href="/categories" className="hover:text-yellow-400 transition">
-              Categories
+            <Link href="/chat" className="hover:text-yellow-400 transition">
+              AI Chat 🤖
             </Link>
             <Link href="/auth" className="hover:text-yellow-400 transition">
               Sign In
@@ -55,8 +55,8 @@ export default function Navigation() {
             <Link href="/deals" className="block py-2 hover:text-yellow-400 transition">
               Deals
             </Link>
-            <Link href="/categories" className="block py-2 hover:text-yellow-400 transition">
-              Categories
+            <Link href="/chat" className="block py-2 hover:text-yellow-400 transition">
+              AI Chat 🤖
             </Link>
             <Link href="/auth" className="block py-2 hover:text-yellow-400 transition">
               Sign In

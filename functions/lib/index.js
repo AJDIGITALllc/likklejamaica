@@ -36,7 +36,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.redemptionVerify = exports.stripeWebhook = exports.checkoutCreate = void 0;
+exports.getReferralStats = exports.applyReferralCode = exports.generateReferralCode = exports.processScheduledNotifications = exports.schedulePushNotification = exports.awardFirstPurchaseBonus = exports.awardWelcomeBonus = exports.awardCampaignCredits = exports.walletBalance = exports.walletSpend = exports.transferCredits = exports.sendDealPush = exports.onDealCreated = exports.onOrderWrite = exports.recommendNearby = exports.stripeWebhookRevShare = exports.checkoutCreateRevShare = exports.rebuildFeed = exports.redemptionVerify = exports.stripeWebhook = exports.checkoutCreate = void 0;
 const admin = __importStar(require("firebase-admin"));
 const functions = __importStar(require("firebase-functions"));
 const stripe_1 = __importDefault(require("stripe"));
@@ -164,3 +164,33 @@ exports.redemptionVerify = functions.https.onRequest(async (req, res) => {
         return;
     }
 });
+var rebuildFeed_1 = require("./rebuildFeed");
+Object.defineProperty(exports, "rebuildFeed", { enumerable: true, get: function () { return rebuildFeed_1.rebuildFeed; } });
+// Revenue-sharing functions
+var checkoutCreate_1 = require("./checkoutCreate");
+Object.defineProperty(exports, "checkoutCreateRevShare", { enumerable: true, get: function () { return checkoutCreate_1.checkoutCreate; } });
+var stripeWebhook_1 = require("./stripeWebhook");
+Object.defineProperty(exports, "stripeWebhookRevShare", { enumerable: true, get: function () { return stripeWebhook_1.stripeWebhook; } });
+// Geo-targeting and smart recommendations
+var geo_1 = require("./geo");
+Object.defineProperty(exports, "recommendNearby", { enumerable: true, get: function () { return geo_1.recommendNearby; } });
+Object.defineProperty(exports, "onOrderWrite", { enumerable: true, get: function () { return geo_1.onOrderWrite; } });
+// Push notifications and wallet
+var notify_1 = require("./notify");
+Object.defineProperty(exports, "onDealCreated", { enumerable: true, get: function () { return notify_1.onDealCreated; } });
+Object.defineProperty(exports, "sendDealPush", { enumerable: true, get: function () { return notify_1.sendDealPush; } });
+var wallet_1 = require("./wallet");
+Object.defineProperty(exports, "transferCredits", { enumerable: true, get: function () { return wallet_1.transferCredits; } });
+Object.defineProperty(exports, "walletSpend", { enumerable: true, get: function () { return wallet_1.walletSpend; } });
+Object.defineProperty(exports, "walletBalance", { enumerable: true, get: function () { return wallet_1.walletBalance; } });
+// Promotional campaigns and referrals
+var campaigns_1 = require("./campaigns");
+Object.defineProperty(exports, "awardCampaignCredits", { enumerable: true, get: function () { return campaigns_1.awardCampaignCredits; } });
+Object.defineProperty(exports, "awardWelcomeBonus", { enumerable: true, get: function () { return campaigns_1.awardWelcomeBonus; } });
+Object.defineProperty(exports, "awardFirstPurchaseBonus", { enumerable: true, get: function () { return campaigns_1.awardFirstPurchaseBonus; } });
+Object.defineProperty(exports, "schedulePushNotification", { enumerable: true, get: function () { return campaigns_1.schedulePushNotification; } });
+Object.defineProperty(exports, "processScheduledNotifications", { enumerable: true, get: function () { return campaigns_1.processScheduledNotifications; } });
+var referrals_1 = require("./referrals");
+Object.defineProperty(exports, "generateReferralCode", { enumerable: true, get: function () { return referrals_1.generateReferralCode; } });
+Object.defineProperty(exports, "applyReferralCode", { enumerable: true, get: function () { return referrals_1.applyReferralCode; } });
+Object.defineProperty(exports, "getReferralStats", { enumerable: true, get: function () { return referrals_1.getReferralStats; } });

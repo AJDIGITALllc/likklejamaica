@@ -115,6 +115,11 @@ Preferred communication style: Simple, everyday language.
 - ✅ **Wallet credits system** with hybrid checkout (credits first, then Stripe)
 - ✅ **Push notifications** via FCM - auto-notify users about new deals
 - ✅ **Credit transfers** between users (referral system ready)
+- ✅ **Promotional campaigns** with admin dashboard for awarding credits
+- ✅ **Referral system** with unique codes, tracking, and $5 bonuses
+- ✅ **Scheduled push notifications** with 5-minute cron processing
+- ✅ **Transaction history** pages for web and mobile
+- ✅ **Welcome bonus** ($5 auto on signup) and **first purchase bonus** ($3)
 
 ## System Architecture
 

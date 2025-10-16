@@ -7,7 +7,7 @@ import { admin, db } from "./init";
  * Set STRIPE_WEBHOOK_SECRET in env.
  * Handles payment_intent.succeeded and charge.refunded
  */
-export const stripeWebhook = functions.https.onRequest(async (req, res) => {
+export const stripeWebhook = functions.https.onRequest(async (req, res): Promise<void> => {
   const sig = req.headers["stripe-signature"] as string;
   const secret = process.env.STRIPE_WEBHOOK_SECRET as string;
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string, {
@@ -19,7 +19,8 @@ export const stripeWebhook = functions.https.onRequest(async (req, res) => {
     event = stripe.webhooks.constructEvent(req.rawBody, sig, secret);
   } catch (e: any) {
     console.error("Webhook signature verification failed:", e?.message);
-    return res.status(400).send(`Webhook Error: ${e?.message}`);
+    res.status(400).send(`Webhook Error: ${e?.message}`);
+    return;
   }
 
   try {

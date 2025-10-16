@@ -26,6 +26,12 @@ export default function Navigation() {
             <Link href="/chat" className="hover:text-yellow-400 transition">
               AI Chat 🤖
             </Link>
+            <Link href="/wallet" className="hover:text-yellow-400 transition">
+              Wallet 💰
+            </Link>
+            <Link href="/referrals" className="hover:text-yellow-400 transition">
+              Referrals 🎁
+            </Link>
             <Link href="/profile" className="hover:text-yellow-400 transition">
               Profile
             </Link>
@@ -65,6 +71,15 @@ export default function Navigation() {
             </Link>
             <Link href="/chat" className="block py-2 hover:text-yellow-400 transition">
               AI Chat 🤖
+            </Link>
+            <Link href="/wallet" className="block py-2 hover:text-yellow-400 transition">
+              Wallet 💰
+            </Link>
+            <Link href="/referrals" className="block py-2 hover:text-yellow-400 transition">
+              Referrals 🎁
+            </Link>
+            <Link href="/transactions" className="block py-2 hover:text-yellow-400 transition">
+              Transactions 📊
             </Link>
             <Link href="/profile" className="block py-2 hover:text-yellow-400 transition">
               Profile

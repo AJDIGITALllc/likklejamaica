@@ -158,3 +158,18 @@ export { recommendNearby, onOrderWrite } from "./geo";
 // Push notifications and wallet
 export { onDealCreated, sendDealPush } from "./notify";
 export { transferCredits, walletSpend, walletBalance } from "./wallet";
+
+// Promotional campaigns and referrals
+export { 
+  awardCampaignCredits, 
+  awardWelcomeBonus, 
+  awardFirstPurchaseBonus,
+  schedulePushNotification,
+  processScheduledNotifications 
+} from "./campaigns";
+
+export {
+  generateReferralCode,
+  applyReferralCode,
+  getReferralStats
+} from "./referrals";

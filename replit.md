@@ -59,7 +59,15 @@ Preferred communication style: Simple, everyday language.
 - `/profile` - User profile, wallet, order history
 - `/search` - Advanced search with filters
 - `/merchant` - Merchant dashboard for creating/managing deals
+- `/admin/revenue` - **NEW:** Admin dashboard for platform earnings
+- `/partner/revenue` - **NEW:** Merchant earnings and payout requests
 - `/auth` - Authentication (ready for Firebase)
+
+**Firebase Functions:**
+- `checkoutCreateRevShare` - Creates Stripe payment with 10% platform fee and 90% to merchant
+- `stripeWebhookRevShare` - Handles payment success, generates QR codes, writes ledger entries
+- `partners.getStripeAccountId` - Looks up merchant's connected Stripe account
+- Automatic ledger tracking for platform and partner revenue
 
 **Complete Features:**
 - ✅ End-to-end purchase flow (browse → detail → checkout → QR code)
@@ -70,6 +78,9 @@ Preferred communication style: Simple, everyday language.
 - ✅ Mobile-responsive across all pages
 - ✅ Stripe test mode integration
 - ✅ QR code redemption system
+- ✅ **Revenue-sharing system** with automatic commission splits (10% platform fee)
+- ✅ **Admin revenue dashboard** to track platform earnings
+- ✅ **Merchant revenue dashboard** to view earnings and request payouts
 
 ## System Architecture
 

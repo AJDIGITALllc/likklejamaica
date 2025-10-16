@@ -112,6 +112,9 @@ Preferred communication style: Simple, everyday language.
 - ✅ **Smart taste learning** from purchase history (automatic tag collection)
 - ✅ **Delivery integration** with DoorDash and Uber Eats direct links
 - ✅ **"New area" detection** for travelers
+- ✅ **Wallet credits system** with hybrid checkout (credits first, then Stripe)
+- ✅ **Push notifications** via FCM - auto-notify users about new deals
+- ✅ **Credit transfers** between users (referral system ready)
 
 ## System Architecture
 

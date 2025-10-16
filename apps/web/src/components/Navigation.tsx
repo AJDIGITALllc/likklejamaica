@@ -32,9 +32,11 @@ export default function Navigation() {
             <Link href="/auth" className="hover:text-yellow-400 transition">
               Sign In
             </Link>
-            <button className="bg-yellow-400 text-black px-4 py-2 rounded-lg font-semibold hover:bg-yellow-500 transition">
-              For Merchants
-            </button>
+            <Link href="/merchant">
+              <button className="bg-yellow-400 text-black px-4 py-2 rounded-lg font-semibold hover:bg-yellow-500 transition">
+                For Merchants
+              </button>
+            </Link>
           </div>
 
           {/* Mobile Menu Button */}
@@ -70,9 +72,11 @@ export default function Navigation() {
             <Link href="/auth" className="block py-2 hover:text-yellow-400 transition">
               Sign In
             </Link>
-            <button className="w-full bg-yellow-400 text-black px-4 py-2 rounded-lg font-semibold hover:bg-yellow-500 transition">
-              For Merchants
-            </button>
+            <Link href="/merchant" className="w-full">
+              <button className="w-full bg-yellow-400 text-black px-4 py-2 rounded-lg font-semibold hover:bg-yellow-500 transition">
+                For Merchants
+              </button>
+            </Link>
           </div>
         </div>
       )}

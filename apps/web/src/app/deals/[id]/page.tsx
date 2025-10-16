@@ -107,9 +107,11 @@ export default async function DealDetailPage({ params }: { params: Promise<{ id:
             </div>
 
             {/* Purchase Button */}
-            <button className="w-full bg-yellow-400 text-black text-xl font-bold py-4 rounded-lg hover:bg-yellow-500 transition shadow-lg mb-4">
-              Buy Now - ${(deal.price / 100).toFixed(2)}
-            </button>
+            <Link href={`/checkout/${deal.id}`}>
+              <button className="w-full bg-yellow-400 text-black text-xl font-bold py-4 rounded-lg hover:bg-yellow-500 transition shadow-lg mb-4">
+                Buy Now - ${(deal.price / 100).toFixed(2)}
+              </button>
+            </Link>
 
             <div className="flex gap-3 mb-6">
               <button className="flex-1 border-2 border-gray-300 text-gray-700 font-semibold py-3 rounded-lg hover:bg-gray-50 transition">

@@ -147,3 +147,7 @@ export const redemptionVerify = functions.https.onRequest(
   }
 );
 export { rebuildFeed } from './rebuildFeed';
+
+// Revenue-sharing functions
+export { checkoutCreate as checkoutCreateRevShare } from "./checkoutCreate";
+export { stripeWebhook as stripeWebhookRevShare } from "./stripeWebhook";

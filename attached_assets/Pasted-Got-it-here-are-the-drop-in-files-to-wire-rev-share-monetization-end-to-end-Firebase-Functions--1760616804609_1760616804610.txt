@@ -1,0 +1,329 @@
+Got it—here are the drop-in files to wire rev-share + monetization end-to-end (Firebase Functions + simple revenue UIs). Paste these exactly into your repo paths.
+
+⸻
+
+functions
+
+functions/src/init.ts
+
+import * as admin from "firebase-admin";
+
+if (!admin.apps.length) {
+  admin.initializeApp();
+}
+
+export const db = admin.firestore();
+export { admin };
+
+functions/src/partners.ts
+
+import { db } from "./init";
+
+/**
+ * Look up the Stripe connected account for a partner.
+ * Expects: partners/{partnerId} => { stripeAccountId: "acct_..." }
+ */
+export async function getStripeAccountId(partnerId: string): Promise<string> {
+  const snap = await db.collection("partners").doc(partnerId).get();
+  const acct = snap.get("stripeAccountId");
+  if (!acct) throw new Error(`No stripeAccountId for partner ${partnerId}`);
+  return String(acct);
+}
+
+functions/src/checkoutCreate.ts
+
+import * as functions from "firebase-functions";
+import Stripe from "stripe";
+import { admin, db } from "./init";
+import { getStripeAccountId } from "./partners";
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string, {
+  apiVersion: "2024-06-20",
+});
+
+/**
+ * Callable: checkoutCreate
+ * Body: { dealId: string, partnerId: string }
+ * - Calculates amount from deals/{dealId}.priceCents
+ * - Creates destination charge to partner with application_fee_amount (rev share)
+ * - Creates orders/{orderId}
+ */
+export const checkoutCreate = functions.https.onCall(async (data, context) => {
+  const uid = context.auth?.uid || "anon";
+  const { dealId, partnerId } = (data ?? {}) as {
+    dealId: string;
+    partnerId: string;
+  };
+  if (!dealId || !partnerId) {
+    throw new functions.https.HttpsError("invalid-argument", "dealId and partnerId required");
+  }
+
+  // Read deal pricing (cents)
+  const dealSnap = await db.collection("deals").doc(dealId).get();
+  const amountCents = Number(dealSnap.get("priceCents") ?? 0);
+  if (!amountCents || Number.isNaN(amountCents)) {
+    throw new functions.https.HttpsError("failed-precondition", "Deal missing priceCents");
+  }
+
+  // Rev-share: simple 10% platform fee (adjust or move to config)
+  const platformFeeCents = Math.floor(amountCents * 0.10);
+  const destination = await getStripeAccountId(partnerId);
+
+  // Create Firestore order shell
+  const orderRef = db.collection("orders").doc();
+  const orderId = orderRef.id;
+
+  const intent = await stripe.paymentIntents.create({
+    amount: amountCents,
+    currency: "usd",
+    automatic_payment_methods: { enabled: true },
+    application_fee_amount: platformFeeCents,
+    transfer_data: { destination }, // funds to partner account
+    metadata: { orderId, partnerId, uid, dealId },
+  });
+
+  await orderRef.set({
+    id: orderId,
+    uid,
+    partnerId,
+    dealId,
+    amount: amountCents,
+    platformFee: platformFeeCents,
+    netToPartner: amountCents - platformFeeCents,
+    status: "created",
+    paymentIntentId: intent.id,
+    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+  });
+
+  return { clientSecret: intent.client_secret, orderId };
+});
+
+functions/src/stripeWebhook.ts
+
+import * as functions from "firebase-functions";
+import Stripe from "stripe";
+import { admin, db } from "./init";
+
+/**
+ * HTTP: stripeWebhook
+ * Set STRIPE_WEBHOOK_SECRET in env.
+ * Handles payment_intent.succeeded and charge.refunded
+ */
+export const stripeWebhook = functions.https.onRequest(async (req, res) => {
+  const sig = req.headers["stripe-signature"] as string;
+  const secret = process.env.STRIPE_WEBHOOK_SECRET as string;
+  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string, {
+    apiVersion: "2024-06-20",
+  });
+
+  let event: Stripe.Event;
+  try {
+    event = stripe.webhooks.constructEvent(req.rawBody, sig, secret);
+  } catch (e: any) {
+    console.error("Webhook signature verification failed:", e?.message);
+    return res.status(400).send(`Webhook Error: ${e?.message}`);
+  }
+
+  try {
+    switch (event.type) {
+      case "payment_intent.succeeded": {
+        const pi = event.data.object as Stripe.PaymentIntent;
+        const orderId = (pi.metadata as any)?.orderId;
+        if (orderId) {
+          // Basic QR payload (use something stronger in prod)
+          const qrCode = `lj:${orderId}:${pi.id}`;
+
+          await db.collection("orders").doc(orderId).set(
+            {
+              status: "succeeded",
+              paymentIntentId: pi.id,
+              qrCode,
+              updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            },
+            { merge: true }
+          );
+
+          // Write ledgers
+          const partnerId = (pi.metadata as any)?.partnerId;
+          const amount = Number(pi.amount_received ?? pi.amount);
+          const platformFee = Number(pi.application_fee_amount ?? 0);
+          const netToPartner = amount - platformFee;
+
+          const batch = db.batch();
+          const base = {
+            orderId,
+            partnerId,
+            paymentIntentId: pi.id,
+            createdAt: admin.firestore.FieldValue.serverTimestamp(),
+          };
+
+          const platRef = db.collection("ledgers").doc(`${orderId}_platform`);
+          batch.set(platRef, { ...base, type: "platform", amount: platformFee });
+
+          const partRef = db.collection("ledgers").doc(`${orderId}_partner`);
+          batch.set(partRef, { ...base, type: "partner", amount: netToPartner });
+
+          await batch.commit();
+        }
+        break;
+      }
+
+      case "charge.refunded": {
+        const ch = event.data.object as Stripe.Charge;
+        const orderId = (ch.metadata as any)?.orderId || (ch.payment_intent as string | undefined);
+        if (orderId) {
+          await db.collection("orders").doc(orderId).set(
+            {
+              status: "refunded",
+              updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            },
+            { merge: true }
+          );
+          // (Optional) write negative ledger entries
+        }
+        break;
+      }
+
+      default:
+        // No-op for other events right now
+        break;
+    }
+
+    res.json({ received: true });
+  } catch (err) {
+    console.error("Webhook handler error:", err);
+    res.status(500).send("handler-error");
+  }
+});
+
+functions/src/index.ts
+
+import { onRequest } from "firebase-functions/v2/https"; // keep compat shim if you prefer v1
+export { checkoutCreate } from "./checkoutCreate";
+export { stripeWebhook } from "./stripeWebhook";
+
+Env (Functions)
+Set once:
+firebase functions:config:set stripe.secret_key="sk_test_..." stripe.webhook_secret="whsec_..."
+or use local .env with STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET if you load env yourself.
+
+⸻
+
+Web (Next.js)
+
+Assumes you have a Firebase client at apps/web/src/lib/firebase.ts exporting db and auth. If not, create it.
+
+apps/web/src/app/admin/revenue/page.tsx
+
+"use client";
+
+import { collection, onSnapshot, query, where } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { useEffect, useMemo, useState } from "react";
+
+type Ledger = { type: "platform" | "partner"; amount: number; partnerId?: string };
+
+export default function AdminRevenuePage() {
+  const [rows, setRows] = useState<Ledger[]>([]);
+
+  useEffect(() => {
+    const q = query(collection(db, "ledgers"), where("type", "==", "platform"));
+    const off = onSnapshot(q, (snap) => {
+      setRows(snap.docs.map((d) => ({ ...(d.data() as any) })));
+    });
+    return () => off();
+  }, []);
+
+  const total = useMemo(() => rows.reduce((s, r) => s + (r.amount || 0), 0), [rows]);
+
+  return (
+    <main style={{ maxWidth: 720, margin: "40px auto" }}>
+      <h1>Platform Revenue</h1>
+      <p>Total fees (USD): {(total / 100).toFixed(2)}</p>
+      <table style={{ width: "100%", marginTop: 16 }}>
+        <thead>
+          <tr>
+            <th align="left">Partner</th>
+            <th align="right">Fee (USD)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={i}>
+              <td>{r.partnerId || "-"}</td>
+              <td align="right">{(r.amount / 100).toFixed(2)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </main>
+  );
+}
+
+apps/web/src/app/partner/revenue/page.tsx
+
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { collection, onSnapshot, query, where } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { auth } from "@/lib/firebase";
+
+/**
+ * Simple assumption: partnerId === current uid.
+ * If you store partnerId elsewhere, replace accordingly.
+ */
+export default function PartnerRevenuePage() {
+  const [rows, setRows] = useState<{ amount: number }[]>([]);
+  const partnerId = auth.currentUser?.uid || "__none__";
+
+  useEffect(() => {
+    if (!partnerId) return;
+    const q = query(
+      collection(db, "ledgers"),
+      where("type", "==", "partner"),
+      where("partnerId", "==", partnerId)
+    );
+    const off = onSnapshot(q, (snap) => setRows(snap.docs.map((d) => d.data() as any)));
+    return () => off();
+  }, [partnerId]);
+
+  const total = useMemo(() => rows.reduce((s, r) => s + (r.amount || 0), 0), [rows]);
+
+  return (
+    <main style={{ maxWidth: 720, margin: "40px auto" }}>
+      <h1>Your Earnings</h1>
+      <p>Total (USD): {(total / 100).toFixed(2)}</p>
+      <ul style={{ marginTop: 12 }}>
+        {rows.map((r, i) => (
+          <li key={i}>Payout: {(r.amount / 100).toFixed(2)} USD</li>
+        ))}
+      </ul>
+    </main>
+  );
+}
+
+
+⸻
+
+Minimal Firestore shape
+	•	partners/{partnerId} → { stripeAccountId: "acct_..." }
+	•	deals/{dealId} → { priceCents: number, partnerId: string }
+	•	orders/{orderId} → { uid, partnerId, amount, platformFee, netToPartner, status, qrCode? }
+	•	ledgers/{orderId}_platform → { type: "platform", amount, partnerId, orderId }
+	•	ledgers/{orderId}_partner → { type: "partner", amount, partnerId, orderId }
+
+⸻
+
+Local run tips (super short)
+
+# From repo root
+$env:STRIPE_SECRET_KEY="sk_test_..."
+$env:STRIPE_WEBHOOK_SECRET="whsec_..."
+pnpm --filter @lj/functions build
+firebase emulators:start --only functions,firestore,auth
+
+# In another terminal, forward webhooks:
+stripe listen --forward-to http://127.0.0.1:5003/<your-project>/us-central1/stripeWebhook
+
+That’s all you need to commit/push and start validating rev-share flows end-to-end.

@@ -31,6 +31,33 @@ Preferred communication style: Simple, everyday language.
 - ✅ Web App: Running at http://localhost:5000
 - ✅ All secrets: Stored securely in Replit environment
 
+### Geo-Targeting & Smart Recommendations (October 16, 2025)
+- **Status**: ✅ Complete - Intelligent location-based personalization
+- **New Features**:
+  1. **Geo-Targeted Nudges**: Location-based deal recommendations within 15km radius
+  2. **Smart Targeting**: Automatic taste preference learning from purchase history
+  3. **Delivery Integration**: Pickup, DoorDash, and Uber Eats buttons on deal cards
+  4. **"New Area" Detection**: Welcome messages when users travel to new cities
+  5. **Personalized Scoring**: Deals ranked by distance + taste preference overlap
+
+**Firebase Functions:**
+- `recommendNearby` - Callable function for geo recommendations with taste scoring
+- `onOrderWrite` - Firestore trigger to auto-update user taste preferences from orders
+
+**Web Components:**
+- `GeoNudge.tsx` - Location-based recommendation card on homepage
+- `DealActions.tsx` - Delivery/pickup buttons with DoorDash/Uber Eats links
+
+**Mobile Components:**
+- `GeoNudge.tsx` - Native Expo component with GPS-based recommendations
+- Uses `expo-location` package for location permissions
+
+**Firestore Schema Additions:**
+- `deals/{dealId}` → Added `tags[]`, `geo{lat,lng}`, `delivery{pickup,providers[]}`
+- `users/{uid}` → Added `homeCity`, `lastCity`
+- `users/{uid}/prefs/taste` → Auto-maintained from order history
+- `orders/{orderId}` → Include `tags[]` and `city` for learning
+
 ### MVP Prototype Build (October 16, 2025)
 - **Status**: ✅ Complete - Ready for team presentation
 - **Features Delivered**:
@@ -81,6 +108,10 @@ Preferred communication style: Simple, everyday language.
 - ✅ **Revenue-sharing system** with automatic commission splits (10% platform fee)
 - ✅ **Admin revenue dashboard** to track platform earnings
 - ✅ **Merchant revenue dashboard** to view earnings and request payouts
+- ✅ **Geo-targeted recommendations** based on location + taste preferences
+- ✅ **Smart taste learning** from purchase history (automatic tag collection)
+- ✅ **Delivery integration** with DoorDash and Uber Eats direct links
+- ✅ **"New area" detection** for travelers
 
 ## System Architecture
 

@@ -1,5 +1,6 @@
 import Navigation from "@/components/Navigation";
 import DealCard from "@/components/DealCard";
+import GeoNudge from "@/components/GeoNudge";
 import { mockJamaicanDeals } from "@/data/mockDeals";
 import Link from "next/link";
 
@@ -55,6 +56,9 @@ export default function HomePage() {
       {/* Featured Deals */}
       <section className="py-12 px-4">
         <div className="max-w-7xl mx-auto">
+          {/* Geo-targeted recommendation nudge */}
+          <GeoNudge />
+          
           <div className="flex justify-between items-center mb-8">
             <h2 className="text-3xl font-bold text-gray-900">Featured Deals</h2>
             <Link href="/deals" className="text-green-700 hover:text-green-800 font-semibold">

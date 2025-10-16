@@ -151,3 +151,6 @@ export { rebuildFeed } from './rebuildFeed';
 // Revenue-sharing functions
 export { checkoutCreate as checkoutCreateRevShare } from "./checkoutCreate";
 export { stripeWebhook as stripeWebhookRevShare } from "./stripeWebhook";
+
+// Geo-targeting and smart recommendations
+export { recommendNearby, onOrderWrite } from "./geo";

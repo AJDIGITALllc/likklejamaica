@@ -10,9 +10,12 @@ export default function Navigation() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2">
-            <span className="text-2xl font-bold text-yellow-400">Likkle Jamaica</span>
-            <span className="hidden sm:inline text-sm text-green-500">🇯🇲</span>
+          <Link href="/" className="flex items-center">
+            <img 
+              src="/images/logo.png" 
+              alt="Likkle Jamaica" 
+              className="h-10 w-auto"
+            />
           </Link>
 
           {/* Desktop Menu */}

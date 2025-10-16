@@ -20,6 +20,9 @@ export default function Navigation() {
             <Link href="/deals" className="hover:text-yellow-400 transition">
               Deals
             </Link>
+            <Link href="/feed" className="hover:text-yellow-400 transition">
+              Feed 🔥
+            </Link>
             <Link href="/search" className="hover:text-yellow-400 transition">
               Search 🔍
             </Link>
@@ -68,6 +71,9 @@ export default function Navigation() {
           <div className="px-4 py-3 space-y-3">
             <Link href="/deals" className="block py-2 hover:text-yellow-400 transition">
               Deals
+            </Link>
+            <Link href="/feed" className="block py-2 hover:text-yellow-400 transition">
+              Feed 🔥
             </Link>
             <Link href="/chat" className="block py-2 hover:text-yellow-400 transition">
               AI Chat 🤖

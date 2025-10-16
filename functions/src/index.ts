@@ -173,3 +173,11 @@ export {
   applyReferralCode,
   getReferralStats
 } from "./referrals";
+
+// Social features (likes, reviews, shares, carousel)
+export {
+  toggleLike,
+  addReview,
+  recordShare,
+  getPartnerCarousel
+} from "./social";

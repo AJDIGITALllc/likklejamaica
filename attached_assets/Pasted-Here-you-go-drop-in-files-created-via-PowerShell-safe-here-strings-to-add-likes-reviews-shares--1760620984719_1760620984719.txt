@@ -1,0 +1,352 @@
+Here you go—drop-in files (created via PowerShell-safe here-strings) to add likes, reviews, shares, and a horizontal carousel + a simple web feed. Run these from your repo root.
+
+⸻
+
+0) Functions — social + carousel APIs
+
+New-Item -ItemType Directory -Force functions\src | Out-Null
+
+@'
+import * as functions from "firebase-functions";
+import * as admin from "firebase-admin";
+
+try { admin.app(); } catch { admin.initializeApp(); }
+const db = admin.firestore();
+
+// Helpers
+function assertAuthed(ctx: functions.https.CallableContext) {
+  const uid = ctx.auth?.uid;
+  if (!uid) throw new functions.https.HttpsError("unauthenticated", "Sign in required");
+  return uid;
+}
+
+/** LIKE: toggle like for a deal; keeps a counter on the deal doc */
+export const toggleLike = functions.https.onCall(async (data, context) => {
+  const uid = assertAuthed(context);
+  const dealId = String(data?.dealId || "");
+  if (!dealId) throw new functions.https.HttpsError("invalid-argument", "dealId required");
+
+  const likeId = `${dealId}_${uid}`;
+  const dealRef = db.collection("deals").doc(dealId);
+  const likeRef = db.collection("likes").doc(likeId);
+
+  await db.runTransaction(async (tx) => {
+    const likeSnap = await tx.get(likeRef);
+    const dealSnap = await tx.get(dealRef);
+    if (!dealSnap.exists) throw new functions.https.HttpsError("not-found", "Deal missing");
+
+    const delta = likeSnap.exists ? -1 : +1;
+    if (likeSnap.exists) {
+      tx.delete(likeRef);
+    } else {
+      tx.set(likeRef, { dealId, uid, createdAt: admin.firestore.FieldValue.serverTimestamp() });
+    }
+    tx.set(
+      dealRef,
+      { likeCount: admin.firestore.FieldValue.increment(delta) },
+      { merge: true }
+    );
+  });
+
+  return { ok: true };
+});
+
+/** REVIEW: add a review under deals/{dealId}/reviews and update rolling stats */
+export const addReview = functions.https.onCall(async (data, context) => {
+  const uid = assertAuthed(context);
+  const dealId = String(data?.dealId || "");
+  const rating = Number(data?.rating);
+  const text = String(data?.text || "");
+
+  if (!dealId) throw new functions.https.HttpsError("invalid-argument", "dealId required");
+  if (!(rating >= 1 && rating <= 5)) {
+    throw new functions.https.HttpsError("invalid-argument", "rating 1..5");
+  }
+
+  const dealRef = db.collection("deals").doc(dealId);
+  const reviewRef = dealRef.collection("reviews").doc();
+
+  await db.runTransaction(async (tx) => {
+    const dealSnap = await tx.get(dealRef);
+    if (!dealSnap.exists) throw new functions.https.HttpsError("not-found", "Deal missing");
+
+    tx.set(reviewRef, {
+      uid,
+      rating,
+      text,
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+
+    // maintain rolling stats: total & count → avg
+    const prev = (dealSnap.data()?.reviewStats as any) || { total: 0, count: 0, avg: 0 };
+    const next = { 
+      total: (prev.total || 0) + rating,
+      count: (prev.count || 0) + 1,
+    };
+    const avg = next.total / next.count;
+
+    tx.set(
+      dealRef,
+      { reviewStats: { ...next, avg } },
+      { merge: true }
+    );
+  });
+
+  return { ok: true };
+});
+
+/** SHARE: record a share & increment shareCount on the deal */
+export const recordShare = functions.https.onCall(async (data, context) => {
+  const uid = assertAuthed(context);
+  const dealId = String(data?.dealId || "");
+  const channel = String(data?.channel || "direct");
+  if (!dealId) throw new functions.https.HttpsError("invalid-argument", "dealId required");
+
+  const shareId = `${dealId}_${uid}_${Date.now()}`;
+  const dealRef = db.collection("deals").doc(dealId);
+  const shareRef = db.collection("shares").doc(shareId);
+
+  await db.runTransaction(async (tx) => {
+    const dealSnap = await tx.get(dealRef);
+    if (!dealSnap.exists) throw new functions.https.HttpsError("not-found", "Deal missing");
+
+    tx.set(shareRef, {
+      dealId,
+      uid,
+      channel,
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+
+    tx.set(
+      dealRef,
+      { shareCount: admin.firestore.FieldValue.increment(1) },
+      { merge: true }
+    );
+  });
+
+  return { ok: true };
+});
+
+/** PARTNER CAROUSEL: simple query for partner content to slot into feed */
+export const getPartnerCarousel = functions.https.onCall(async (data, context) => {
+  // optional auth; carousel can be public
+  const limit = Math.min(Number(data?.limit ?? 10), 20);
+  const tag = data?.tag ? String(data.tag) : null;
+  const city = data?.city ? String(data.city) : null;
+
+  let q = db.collection("partner_content").orderBy("createdAt", "desc").limit(limit);
+  if (tag) q = q.where("tags", "array-contains", tag);
+  if (city) q = q.where("geo.city", "==", city);
+
+  const snap = await q.get();
+  const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  return { items };
+});
+'@ | Set-Content functions\src\social.ts
+
+Make sure they’re exported from your Functions index.ts:
+
+# Append exports (idempotent guard is skipped for brevity)
+@'
+export { toggleLike, addReview, recordShare, getPartnerCarousel } from "./social";
+'@ | Add-Content functions\src\index.ts
+
+Build functions:
+
+pnpm --filter @lj/functions build
+
+
+⸻
+
+1) Web — components + feed composer
+
+New-Item -ItemType Directory -Force apps\web\src\components | Out-Null
+New-Item -ItemType Directory -Force apps\web\src\app\feed | Out-Null
+
+DealCard.tsx
+
+@'
+"use client";
+import { useState } from "react";
+import { httpsCallable, getFunctions } from "firebase/functions";
+import { auth, db } from "@/lib/firebase";
+import { doc, onSnapshot } from "firebase/firestore";
+
+type Props = { deal: any };
+
+export default function DealCard({ deal }: Props) {
+  const [liked, setLiked] = useState(false);
+  const [likeCount, setLikeCount] = useState(deal.likeCount || 0);
+
+  // live likeCount (optional)
+  // onSnapshot(doc(db, "deals", deal.id), (s) => setLikeCount((s.data() as any)?.likeCount || 0));
+
+  const toggle = async () => {
+    setLiked((v) => !v);
+    setLikeCount((n) => n + (liked ? -1 : +1));
+    const fn = httpsCallable(getFunctions(), "toggleLike");
+    await fn({ dealId: deal.id });
+  };
+
+  const share = async () => {
+    try {
+      await navigator.share?.({ title: deal.title, url: location.href });
+    } catch {}
+    const fn = httpsCallable(getFunctions(), "recordShare");
+    await fn({ dealId: deal.id, channel: "web-share" });
+  };
+
+  return (
+    <div style={{ border:"1px solid #eee", borderRadius:12, padding:12, marginBottom:12 }}>
+      <h3 style={{ margin:0 }}>{deal.title}</h3>
+      {deal.image && <img src={deal.image} alt="" style={{ width:"100%", borderRadius:8, marginTop:8 }} />}
+      <div style={{ display:"flex", gap:12, marginTop:8 }}>
+        <button onClick={toggle}>{liked ? "♥" : "♡"} {likeCount}</button>
+        <button onClick={share}>Share</button>
+        <span>{deal?.reviewStats?.avg?.toFixed?.(1) ?? "—"}★ ({deal?.reviewStats?.count ?? 0})</span>
+      </div>
+    </div>
+  );
+}
+'@ | Set-Content apps\web\src\components\DealCard.tsx
+
+Carousel.tsx
+
+@'
+"use client";
+import { useRef } from "react";
+
+export default function Carousel({ items }: { items: any[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  return (
+    <div style={{ padding:"8px 0" }}>
+      <div
+        ref={ref}
+        style={{
+          display:"grid",
+          gridAutoFlow:"column",
+          gridAutoColumns:"80%",
+          gap:12,
+          overflowX:"auto",
+          scrollSnapType:"x mandatory",
+          paddingBottom:8
+        }}
+      >
+        {items.map((it) => (
+          <div key={it.id} style={{ scrollSnapAlign:"start", border:"1px solid #eee", borderRadius:12, padding:12 }}>
+            {it.media?.url && <img src={it.media.url} alt="" style={{ width:"100%", borderRadius:8 }} />}
+            <div style={{ marginTop:8, fontWeight:600 }}>{it.title}</div>
+            {it.cta?.href && <a href={it.cta.href} style={{ color:"#0a7" }}>Open</a>}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+'@ | Set-Content apps\web\src\components\Carousel.tsx
+
+/feed/page.tsx
+
+@'
+"use client";
+import { useEffect, useState } from "react";
+import { collection, getDocs, limit, orderBy, query } from "firebase/firestore";
+import { httpsCallable, getFunctions } from "firebase/functions";
+import { db } from "@/lib/firebase";
+import DealCard from "@/components/DealCard";
+import Carousel from "@/components/Carousel";
+
+type Row = { type:"deal", deal:any } | { type:"carousel", items:any[] };
+
+export default function FeedPage() {
+  const [rows, setRows] = useState<Row[]>([]);
+  const N = 6;
+
+  useEffect(() => {
+    (async () => {
+      const dealsQ = query(collection(db, "deals"), orderBy("createdAt","desc"), limit(40));
+      const dealsSnap = await getDocs(dealsQ);
+      const deals = dealsSnap.docs.map(d => ({ id:d.id, ...d.data() }));
+
+      const fn = httpsCallable(getFunctions(), "getPartnerCarousel");
+      const car = await fn({ limit: 10 });
+      const items = (car.data as any)?.items ?? [];
+
+      const out: Row[] = [];
+      let inserted = false;
+      deals.forEach((d, i) => {
+        out.push({ type:"deal", deal:d });
+        if ((i+1) % N === 0) {
+          out.push({ type:"carousel", items });
+          inserted = true;
+        }
+      });
+      if (!inserted && items.length) out.splice(Math.min(deals.length, N), 0, { type:"carousel", items });
+
+      setRows(out);
+    })();
+  }, []);
+
+  return (
+    <div style={{ maxWidth:640, margin:"24px auto", padding:"0 12px" }}>
+      <h2>Discover</h2>
+      {rows.map((r, i) =>
+        r.type === "deal" ? <DealCard key={r.deal.id} deal={r.deal} /> : <Carousel key={`c-${i}`} items={r.items} />
+      )}
+    </div>
+  );
+}
+'@ | Set-Content apps\web\src\app\feed\page.tsx
+
+Build web:
+
+pnpm --filter @lj/web build
+
+
+⸻
+
+2) Firestore rules (minimal guards)
+
+@'
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function authed() { return request.auth != null; }
+
+    match /deals/{dealId} {
+      allow read: if true;
+      allow update: if authed();
+      match /reviews/{reviewId} {
+        allow create: if authed() && request.resource.data.rating >= 1 && request.resource.data.rating <= 5;
+        allow read: if true;
+      }
+    }
+
+    match /likes/{likeId} {
+      allow read: if authed();
+      allow create, delete: if authed();
+    }
+
+    match /shares/{shareId} {
+      allow create: if authed();
+      allow read: if authed();
+    }
+
+    match /partner_content/{id} {
+      allow read: if true;
+    }
+  }
+}
+'@ | Set-Content firestore.rules
+
+(Deploy with your existing workflow when ready.)
+
+⸻
+
+3) What the animated carousel is called in Figma
+	•	It’s a Carousel/Slider pattern.
+	•	For animation you’ll use Prototype → Smart Animate with Interactive Components (e.g., “On drag” between variants) and horizontal scrolling on a frame.
+
+⸻
+
+If you want the mobile (Expo) equivalents next (screens and a simple horizontal FlatList carousel), say the word and I’ll generate the same drop-ins for apps/mobile.

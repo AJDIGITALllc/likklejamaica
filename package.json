@@ -7,7 +7,9 @@
     "dev:admin": "pnpm --filter @lj/admin dev"
   },
   "dependencies": {
+    "expo-device": "^8.0.9",
     "expo-location": "^19.0.7",
+    "expo-notifications": "^0.32.12",
     "firebase": "^12.4.0"
   }
 }

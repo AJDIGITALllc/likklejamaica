@@ -154,3 +154,7 @@ export { stripeWebhook as stripeWebhookRevShare } from "./stripeWebhook";
 
 // Geo-targeting and smart recommendations
 export { recommendNearby, onOrderWrite } from "./geo";
+
+// Push notifications and wallet
+export { onDealCreated, sendDealPush } from "./notify";
+export { transferCredits, walletSpend, walletBalance } from "./wallet";

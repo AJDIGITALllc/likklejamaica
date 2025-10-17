@@ -24,19 +24,19 @@ export default function Navigation() {
               Deals
             </Link>
             <Link href="/feed" className="hover:text-yellow-400 transition">
-              Feed 🔥
+              Feed
             </Link>
             <Link href="/search" className="hover:text-yellow-400 transition">
-              Search 🔍
+              Search
             </Link>
             <Link href="/chat" className="hover:text-yellow-400 transition">
-              AI Chat 🤖
+              Ask Natty
             </Link>
             <Link href="/wallet" className="hover:text-yellow-400 transition">
-              Wallet 💰
+              Wallet
             </Link>
             <Link href="/referrals" className="hover:text-yellow-400 transition">
-              Referrals 🎁
+              Referrals
             </Link>
             <Link href="/profile" className="hover:text-yellow-400 transition">
               Profile
@@ -76,19 +76,19 @@ export default function Navigation() {
               Deals
             </Link>
             <Link href="/feed" className="block py-2 hover:text-yellow-400 transition">
-              Feed 🔥
+              Feed
             </Link>
             <Link href="/chat" className="block py-2 hover:text-yellow-400 transition">
-              AI Chat 🤖
+              Ask Natty
             </Link>
             <Link href="/wallet" className="block py-2 hover:text-yellow-400 transition">
-              Wallet 💰
+              Wallet
             </Link>
             <Link href="/referrals" className="block py-2 hover:text-yellow-400 transition">
-              Referrals 🎁
+              Referrals
             </Link>
             <Link href="/transactions" className="block py-2 hover:text-yellow-400 transition">
-              Transactions 📊
+              Transactions
             </Link>
             <Link href="/profile" className="block py-2 hover:text-yellow-400 transition">
               Profile

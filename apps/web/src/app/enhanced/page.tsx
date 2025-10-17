@@ -22,17 +22,20 @@ export default function EnhancedHome() {
       
       <FeaturedDeals />
       
-      <main style={{ padding: "0 16px" }}>
-        <div style={{ height: 24 }} />
+      <main>
+        <div className="bg-black text-white py-6 mb-8">
+          <h2 className="text-2xl md:text-3xl font-bold text-center">
+            Fresh in your area
+          </h2>
+        </div>
         
-        <h2 className="text-2xl md:text-3xl font-bold mb-4" style={{ color: "var(--irie-deep)" }}>
-          Fresh in your area
-        </h2>
-        <SocialFeedCarousel />
+        <div style={{ padding: "0 16px" }}>
+          <SocialFeedCarousel />
+        </div>
         
-        <div style={{ height: 32 }} />
-        
-        <TopMerchants />
+        <div style={{ paddingTop: "32px" }}>
+          <TopMerchants />
+        </div>
         
         <ChatbotBubble />
       </main>

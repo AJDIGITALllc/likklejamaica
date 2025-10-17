@@ -11,11 +11,14 @@ const categories = [
 
 export default function CategoryChips() {
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
-      <h2 className="text-2xl md:text-3xl font-extrabold mb-6" style={{ color: "var(--irie-deep)" }}>
-        Browse by Category
-      </h2>
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+    <div className="py-8">
+      <div className="bg-black text-white py-6 mb-8">
+        <h2 className="text-2xl md:text-3xl font-extrabold text-center">
+          Browse by Category
+        </h2>
+      </div>
+      <div className="max-w-7xl mx-auto px-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
         {categories.map(({ label, icon, href }) => (
           <Link
             key={href}
@@ -26,6 +29,7 @@ export default function CategoryChips() {
             <span className="font-semibold text-sm">{label}</span>
           </Link>
         ))}
+        </div>
       </div>
     </div>
   );

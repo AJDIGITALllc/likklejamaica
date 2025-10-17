@@ -49,16 +49,19 @@ const deals = [
 
 export default function FeaturedDeals() {
   return (
-    <section className="max-w-7xl mx-auto px-4 py-12">
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-3xl md:text-4xl font-extrabold" style={{ color: "var(--irie-deep)" }}>
-          Featured Deals
-        </h2>
-        <Link href="/deals" className="text-sm font-semibold hover:text-yellow-600 transition">
-          View All →
-        </Link>
+    <section className="py-12">
+      <div className="bg-black text-white py-6 mb-8">
+        <div className="max-w-7xl mx-auto px-4 flex justify-between items-center">
+          <h2 className="text-3xl md:text-4xl font-extrabold text-center flex-1">
+            Featured Deals
+          </h2>
+          <Link href="/deals" className="text-sm font-semibold hover:text-yellow-400 transition">
+            View All →
+          </Link>
+        </div>
       </div>
       
+      <div className="max-w-7xl mx-auto px-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {deals.map((deal) => (
           <Link
@@ -98,6 +101,7 @@ export default function FeaturedDeals() {
             </div>
           </Link>
         ))}
+        </div>
       </div>
     </section>
   );

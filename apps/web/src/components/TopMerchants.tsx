@@ -11,11 +11,15 @@ export default function TopMerchants() {
   if (!merchants?.length) return null;
   
   return (
-    <section className="max-w-7xl mx-auto px-4 py-8">
-      <h2 className="text-2xl md:text-3xl font-bold mb-4" style={{ color: "var(--irie-deep)" }}>
-        Top in your area
-      </h2>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <section className="py-8">
+      <div className="bg-black text-white py-6 mb-8">
+        <h2 className="text-2xl md:text-3xl font-bold text-center">
+          Top in your area
+        </h2>
+      </div>
+      
+      <div className="max-w-7xl mx-auto px-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {merchants.map((m) => (
           <Link
             key={m.name}
@@ -35,6 +39,7 @@ export default function TopMerchants() {
             <div className="p-3 font-semibold text-center">{m.name}</div>
           </Link>
         ))}
+        </div>
       </div>
     </section>
   );

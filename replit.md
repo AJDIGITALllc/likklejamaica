@@ -66,6 +66,13 @@ The platform supports multi-currency handling (USD base, JMD/USD display with re
 - Promotional campaigns, referral system, and welcome/first purchase bonuses.
 - Social engagement features (likes, reviews, shares) and a star rating system.
 
+## Documentation
+
+Complete documentation available in the `docs/` folder:
+- See `docs/README.md` for documentation index
+- 15+ comprehensive guides covering all features
+- UI enhancements, deployment, and setup instructions
+
 ## External Dependencies
 
 - **Firebase**: Firestore, Cloud Functions, Authentication, Storage, Messaging (FCM)

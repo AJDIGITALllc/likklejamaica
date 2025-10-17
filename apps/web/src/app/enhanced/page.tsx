@@ -1,25 +1,42 @@
-import HeroCarousel from "@/components/HeroCarousel";
-import PartnerLogoMarquee from "@/components/PartnerLogoMarquee";
+import HeroAutoFade from "@/components/HeroAutoFade";
+import LogoMarquee from "@/components/LogoMarquee";
+import CategoryChips from "@/components/CategoryChips";
 import SocialFeedCarousel from "@/components/SocialFeedCarousel";
 import ChatbotBubble from "@/components/ChatbotBubble";
 import IconBar from "@/components/IconBar";
+import TopMerchants from "@/components/TopMerchants";
+import Footer from "@/components/Footer";
 import Navigation from "@/components/Navigation";
 
 export default function EnhancedHome() {
   return (
     <div className="min-h-screen">
       <Navigation />
-      <main style={{ padding: "16px 16px 80px" }}>
-        <HeroCarousel />
+      
+      <HeroAutoFade />
+      
+      <LogoMarquee />
+      
+      <CategoryChips />
+      
+      <main style={{ padding: "16px 16px 0" }}>
         <div style={{ height: 18 }} />
         <IconBar />
-        <div style={{ height: 12 }} />
-        <PartnerLogoMarquee />
-        <div style={{ height: 12 }} />
-        <h2 style={{ fontSize: 22, color: "var(--irie-deep)" }}>Fresh in your area</h2>
+        <div style={{ height: 24 }} />
+        
+        <h2 className="text-2xl md:text-3xl font-bold mb-4" style={{ color: "var(--irie-deep)" }}>
+          Fresh in your area
+        </h2>
         <SocialFeedCarousel />
+        
+        <div style={{ height: 32 }} />
+        
+        <TopMerchants />
+        
         <ChatbotBubble />
       </main>
+      
+      <Footer />
     </div>
   );
 }

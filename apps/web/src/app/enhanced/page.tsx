@@ -7,7 +7,7 @@ import Navigation from "@/components/Navigation";
 
 export default function EnhancedHome() {
   return (
-    <>
+    <div className="min-h-screen">
       <Navigation />
       <main style={{ padding: "16px 16px 80px" }}>
         <HeroCarousel />
@@ -20,6 +20,6 @@ export default function EnhancedHome() {
         <SocialFeedCarousel />
         <ChatbotBubble />
       </main>
-    </>
+    </div>
   );
 }

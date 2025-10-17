@@ -1,12 +1,12 @@
 "use client";
 
 const logos = [
-  "/assets/partners/tastee.png",
-  "/assets/partners/golden-krust.png",
-  "/assets/partners/island-grill.png",
-  "/assets/partners/margaritaville.png",
-  "/assets/partners/devon-house.png",
-  "/assets/partners/ricks-cafe.png",
+  "/assets/partners/Likkle_Jamaica_Partner_Logos_GoldenKrust.png",
+  "/assets/partners/Likkle_Jamaica_Partner_Logos_BlueMountianCoffe.png",
+  "/assets/partners/Likkle_Jamaica_Partner_Logos_ReggaeMonth.png",
+  "/assets/partners/Likkle_Jamaica_Partner_Logos_Walkerswood.png",
+  "/assets/partners/Likkle_Jamaica_Partner_Logos_InnerCircles.png",
+  "/assets/partners/Likkle_Jamaica_Partner_Logos_ABLMG.png",
 ];
 
 export default function LogoMarquee() {

@@ -18,11 +18,18 @@ The project uses a pnpm workspace-based monorepo, separating concerns into:
 - **Backend Services**: `functions/` (Firebase Cloud Functions)
 
 ### UI/UX Decisions
-The platform features a Caribbean-warm theme with colors like Irie Green (#1FA97A), Gold (#FFC247), and Deep Teal (#0B2E2A). Key UI components include:
-- A hero carousel and animated partner logo marquee.
-- A social feed carousel and a fixed "Ask Natty" chatbot bubble.
-- A custom icon navigation bar and a seamless Likkle Jamaica pattern background.
-- Professional branding with a playful green "Likkle" and yellow "JAMAiCA" logo integrated across all platforms.
+The platform features a Caribbean-warm theme with colors like Irie Green (#1FA97A), Gold (#FFC247), and Deep Teal (#0B2E2A). Brand color palette includes: Brand Green (#008080), Brand Gold (#FFD700), Brand Orange (#FF4500), Ink (#0B1220), and Cream (#FFF8E6).
+
+**Enhanced UI V2 (October 2025):**
+- Auto-fade hero carousel with 7 high-quality images (6-second transitions)
+- Bold Montserrat/Poppins typography (700-900 weights) for improved readability
+- Infinite partner logo marquee with gradient edge fades on dark background
+- High-contrast black category chips with white text and subtle ring borders
+- Top Merchants section with badge system (Top Seller, Featured, New, Trending)
+- Professional footer with 4-column sitemap and social media links
+- Social feed carousel and fixed "Ask Natty" chatbot bubble
+- Custom icon navigation bar and seamless Likkle Jamaica pattern background
+- Professional branding with green "Likkle" and yellow "JAMAiCA" logo across all platforms
 
 ### Backend Architecture
 Firebase is the primary backend, providing:
@@ -70,8 +77,15 @@ The platform supports multi-currency handling (USD base, JMD/USD display with re
 
 Complete documentation available in the `docs/` folder:
 - See `docs/README.md` for documentation index
-- 15+ comprehensive guides covering all features
-- UI enhancements, deployment, and setup instructions
+- 17+ comprehensive guides covering all features
+- UI enhancements (see `docs/ENHANCED_UI_V2_UPDATES.md` for latest improvements)
+- Deployment and setup instructions
+
+**Recent Updates (October 2025):**
+- Enhanced UI V2 with auto-fade carousel and professional components
+- 7 new hero carousel images organized in `/public/hero/`
+- Bold typography system with Montserrat and Poppins fonts
+- Complete footer with sitemap and social media integration
 
 ## External Dependencies
 

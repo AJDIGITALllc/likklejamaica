@@ -31,6 +31,7 @@ Complete documentation for the Likkle Jamaica marketplace platform.
 
 ### **Branding & UI**
 - **UI_ENHANCEMENTS_SUMMARY.md** - Caribbean-themed UI components (Hero, Marquee, Feed, Chatbot)
+- **ENHANCED_UI_V2_UPDATES.md** - **NEW** Auto-fade carousel, bold typography, infinite marquee, professional footer
 - **LOGO_BRANDING_SETUP.md** - Logo integration across web and mobile
 - **COMPLETE_BRANDING_SUMMARY.md** - Complete brand identity system
 

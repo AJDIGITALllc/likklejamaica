@@ -1,0 +1,101 @@
+Do this:
+
+1) Infinite logo strip with gradient fades
+
+/components/LogoStrip.jsx
+
+const logos = [
+  "/logos/likkle-1.svg","/logos/likkle-2.svg","/logos/likkle-3.svg",
+  "/logos/likkle-4.svg","/logos/likkle-5.svg"
+];
+
+export default function LogoStrip(){
+  // duplicate array to make the loop seamless
+  const row = [...logos, ...logos];
+  return (
+    <section className="relative overflow-hidden bg-[var(--ink)]">
+      {/* gradient fades */}
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-20 bg-gradient-to-r from-[var(--ink)] to-transparent"/>
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-[var(--ink)] to-transparent"/>
+
+      <div className="whitespace-nowrap will-change-transform animate-marquee py-6">
+        {row.map((src,i)=>(
+          <img key={i} src={src} alt=""
+               className="inline-block h-8 md:h-10 mx-8 opacity-90" />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+globals.css
+
+:root{
+  --brand-green:#008080; /* teal */
+  --brand-gold:#FFD700;
+  --brand-orange:#FF4500;
+  --ink:#0B1220; /* near-black */
+  --cream:#FFF8E8;
+}
+
+/* seamless marquee */
+@keyframes marquee {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); } /* because row is duplicated */
+}
+.animate-marquee{
+  display:inline-block;
+  min-width:200%;
+  animation: marquee 24s linear infinite;
+}
+@media (prefers-reduced-motion: reduce){
+  .animate-marquee{ animation: none; transform: translateX(0); }
+}
+
+Notes:
+	•	Put SVGs in /public/logos/.
+	•	Background uses --ink for strong contrast. Switch to bg-black if preferred.
+
+2) Make the patterned section readable
+
+Wrap sections over the pattern with a solid layer:
+
+<section className="bg-[var(--ink)] text-white">
+  <LogoStrip/>
+</section>
+
+3) High-contrast category buttons (black)
+
+Replace your chips:
+
+export function CategoryChips(){
+  const cats=[["Home","/"],["Deals","/deals"],["Food","/food"],["Events","/events"],["Nearby","/nearby"]];
+  return (
+    <div className="max-w-7xl mx-auto px-4 mt-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+      {cats.map(([label,href])=>(
+        <a key={href} href={href}
+           className="rounded-xl bg-black text-white py-3 text-center font-semibold shadow-lg shadow-black/20 ring-1 ring-white/10 hover:ring-white/30">
+          {label}
+        </a>
+      ))}
+    </div>
+  );
+}
+
+Optional alt style using brand gold border:
+
+className="rounded-xl bg-black text-white py-3 text-center font-semibold border border-[var(--brand-gold)]"
+
+4) Hero + strip order
+
+Place the strip directly under the hero to separate it from the patterned background:
+
+<HeroAuto/>
+<LogoStrip/>
+<CategoryChips/>
+
+5) Accessibility check
+	•	Ensure hero text contrast ≥ 4.5:1. Your --ink background and black buttons with white text pass.
+	•	Keep logo images alt="" since they’re decorative in the strip.
+
+This yields an infinite, seamless logo scroll with soft edge fades, a darker contrasting band, and black buttons for visibility.

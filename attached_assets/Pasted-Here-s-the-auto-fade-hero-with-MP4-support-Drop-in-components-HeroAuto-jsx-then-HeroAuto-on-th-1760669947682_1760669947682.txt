@@ -1,0 +1,121 @@
+Here’s the auto-fade hero with MP4 support. Drop in /components/HeroAuto.jsx, then <HeroAuto/> on the homepage.
+
+import {useEffect, useMemo, useRef, useState} from "react";
+
+const SLIDE_MS = 6000; // time per slide
+const FADE_MS  = 600;  // crossfade
+
+const slides = [
+  {type:"video", src:"/hero-video/jerk-chicken.mp4", poster:"/hero/jerk.jpg", alt:"Jerk chicken street food"},
+  {type:"image", src:"/hero/festival.jpg", alt:"Reggae festival crowd"},
+  {type:"video", src:"/hero-video/cliff-dive.mp4", poster:"/hero/cliff-dive.jpg", alt:"Rick’s Cafe cliff dive"},
+  {type:"image", src:"/hero/river-raft.jpg", alt:"Bamboo rafting"},
+  {type:"image", src:"/hero/delivery.jpg", alt:"Local delivery scene"}
+];
+
+export default function HeroAuto(){
+  const [i,setI]=useState(0);
+  const tRef = useRef(null);
+
+  // prefetch images
+  useEffect(()=>{
+    slides.forEach(s=>{
+      if(s.type==="image"){
+        const img = new Image();
+        img.src = s.src;
+      } else if (s.poster){
+        const img = new Image();
+        img.src = s.poster;
+      }
+    });
+  },[]);
+
+  // auto-advance
+  useEffect(()=>{
+    clearTimeout(tRef.current);
+    tRef.current = setTimeout(()=> setI((p)=>(p+1)%slides.length), SLIDE_MS);
+    return ()=> clearTimeout(tRef.current);
+  },[i]);
+
+  const curr = slides[i];
+
+  return (
+    <section className="relative overflow-hidden h-[70vh] min-h-[520px] bg-black">
+      {/* crossfade layer stack */}
+      <div className="absolute inset-0">
+        {slides.map((s,idx)=>(
+          <Slide key={idx} s={s} active={idx===i}/>
+        ))}
+      </div>
+
+      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/30 to-transparent pointer-events-none" />
+
+      {/* 3D logo */}
+      <div className="absolute top-10 left-8 md:left-16 z-20">
+        <img src="/logo-3d.png" alt="Likkle Jamaica" className="w-44 md:w-60 drop-shadow-[0_5px_15px_rgba(0,0,0,0.6)]"/>
+      </div>
+
+      {/* Bold copy */}
+      <div className="absolute bottom-16 left-8 md:left-16 max-w-xl z-20">
+        <h1 className="text-4xl md:text-6xl font-extrabold leading-tight text-white drop-shadow-[0_4px_6px_rgba(0,0,0,0.7)]">
+          Find your local Jamaica—anywhere.
+        </h1>
+        <p className="mt-4 text-lg md:text-2xl text-white/90 font-semibold">
+          Deals, eats, and experiences with big Irie vibes.
+        </p>
+      </div>
+
+      {/* dots */}
+      <div className="absolute bottom-6 left-0 right-0 flex justify-center gap-3 z-30">
+        {slides.map((_,idx)=>(
+          <button
+            key={idx}
+            onClick={()=>setI(idx)}
+            className={`h-2 w-6 rounded-full ${i===idx?'bg-white':'bg-white/40'}`}
+            aria-label={`Go to slide ${idx+1}`}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Slide({s, active}){
+  const common = "absolute inset-0 w-full h-full object-cover transition-opacity";
+  const klass  = `${common} ${active?'opacity-100':'opacity-0'}`
+  return s.type==="video" ? (
+    <video
+      className={klass}
+      src={s.src}
+      poster={s.poster}
+      autoPlay
+      muted
+      playsInline
+      loop
+      preload="auto"
+    />
+  ) : (
+    <img className={klass} src={s.src} alt={s.alt}/>
+  );
+}
+
+Tailwind fade timing (put in globals.css or adjust classes):
+
+/* Match FADE_MS=600 */
+.transition-opacity { transition-duration: 600ms; }
+
+Folder layout:
+
+/public/logo-3d.png
+/public/hero/jerk.jpg
+/public/hero/festival.jpg
+/public/hero/cliff-dive.jpg
+/public/hero/river-raft.jpg
+/public/hero/delivery.jpg
+/public/hero-video/jerk-chicken.mp4
+/public/hero-video/cliff-dive.mp4
+
+Notes:
+	•	MP4s must be H.264 + AAC, short loops, muted, playsInline.
+	•	Text remains legible due to the gradient overlay.
+	•	Dots allow manual jump but auto-advance keeps running.

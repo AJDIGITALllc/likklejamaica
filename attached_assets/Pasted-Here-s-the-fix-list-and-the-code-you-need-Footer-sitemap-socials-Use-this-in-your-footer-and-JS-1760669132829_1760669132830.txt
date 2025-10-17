@@ -1,0 +1,295 @@
+Here’s the fix list and the code you need.
+
+Footer sitemap + socials
+
+Use this in your footer and JSON config.
+
+{
+  "brand": "Likkle Jamaica",
+  "domain": "https://likklejamaica.co",
+  "socials": {
+    "instagram": "https://instagram.com/likklejamaica",
+    "tiktok": "https://tiktok.com/@likklejamaica",
+    "facebook": "https://facebook.com/likklejamaica",
+    "youtube": "https://youtube.com/@likklejamaica",
+    "linkedin": "https://linkedin.com/company/likklejamaica"
+  },
+  "sitemap": {
+    "Shop": ["Deals", "Food", "Events", "Nearby", "Travel", "Stay"],
+    "For Merchants": ["Join", "Pricing", "Guidelines", "Dashboard"],
+    "Company": ["About", "Careers", "Press", "Contact"],
+    "Legal": ["Terms", "Privacy", "Cookies"]
+  }
+}
+
+<footer class="bg-[#0B1220] text-white">
+  <div class="max-w-7xl mx-auto px-4 py-12 grid gap-8 sm:grid-cols-2 md:grid-cols-4">
+    <!-- Shop -->
+    <div><h4 class="font-semibold mb-3">Shop</h4>
+      <ul class="space-y-2">
+        <li><a href="/deals">Deals</a></li>
+        <li><a href="/food">Food</a></li>
+        <li><a href="/events">Events</a></li>
+        <li><a href="/nearby">Nearby</a></li>
+        <li><a href="/travel">Travel</a></li>
+        <li><a href="/stay">Stay</a></li>
+      </ul>
+    </div>
+    <!-- For Merchants -->
+    <div><h4 class="font-semibold mb-3">For Merchants</h4>
+      <ul class="space-y-2">
+        <li><a href="/merchants/join">Join</a></li>
+        <li><a href="/merchants/pricing">Pricing</a></li>
+        <li><a href="/merchants/guidelines">Guidelines</a></li>
+        <li><a href="/dashboard">Dashboard</a></li>
+      </ul>
+    </div>
+    <!-- Company -->
+    <div><h4 class="font-semibold mb-3">Company</h4>
+      <ul class="space-y-2">
+        <li><a href="/about">About</a></li>
+        <li><a href="/careers">Careers</a></li>
+        <li><a href="/press">Press</a></li>
+        <li><a href="/contact">Contact</a></li>
+      </ul>
+    </div>
+    <!-- Legal + Social -->
+    <div><h4 class="font-semibold mb-3">Legal</h4>
+      <ul class="space-y-2 mb-6">
+        <li><a href="/terms">Terms</a></li>
+        <li><a href="/privacy">Privacy</a></li>
+        <li><a href="/cookies">Cookies</a></li>
+      </ul>
+      <div class="flex items-center gap-4">
+        <a aria-label="Instagram" href="https://instagram.com/likklejamaica">IG</a>
+        <a aria-label="TikTok" href="https://tiktok.com/@likklejamaica">TT</a>
+        <a aria-label="Facebook" href="https://facebook.com/likklejamaica">FB</a>
+        <a aria-label="YouTube" href="https://youtube.com/@likklejamaica">YT</a>
+        <a aria-label="LinkedIn" href="https://linkedin.com/company/likklejamaica">IN</a>
+      </div>
+      <p class="text-sm mt-4">&copy; Likkle Jamaica • likklejamaica.co</p>
+    </div>
+  </div>
+</footer>
+
+Replit fix checklist
+	1.	Assets
+
+	•	Put hero JPGs in public/hero/. Put MP4s in public/hero-video/. Put merchant thumbs in public/merchants/.
+	•	Filenames: kebab-case, no spaces.
+	•	In React/Next, reference from /hero/..., /hero-video/..., /merchants/....
+
+	2.	Remove blue navbar + emojis
+
+	•	Centralize brand tokens in globals.css or tailwind.config.js.
+
+:root{
+  --brand-green:#008080;
+  --brand-gold:#FFD700;
+  --brand-orange:#FF4500;
+  --ink:#0B1220;
+  --bg:#FFF8E8;
+}
+
+	•	Update Nav to use bg-[var(--ink)] text-white and replace emoji icons with your SVG set.
+
+	3.	Hero copy weight and layout
+
+	•	Use heavier font weight and tighter max width. Keep text above fold.
+
+	4.	Carousel must use MP4, not stills
+
+	•	Use Swiper or simple HTML. Below is dependency-free.
+
+	5.	“Top Merchants / Top Sellers” section
+
+	•	Render a grid fed by a JSON list. Show badges.
+
+	6.	Fix client-side exception on load
+
+	•	Wrap dynamic imports and media with fallback. Ensure arrays are defined before map. Guard window usage with typeof window !== 'undefined'.
+
+Components (React + Tailwind)
+
+NavBar (no blue, no emojis)
+
+export default function NavBar(){
+  return (
+    <header className="sticky top-0 z-50 bg-[var(--ink)] text-white">
+      <nav className="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between">
+        <a href="/" className="flex items-center gap-2">
+          <img src="/logo.svg" alt="Likkle Jamaica" className="h-6"/>
+        </a>
+        <div className="hidden md:flex gap-6 text-sm">
+          <a href="/deals">Deals</a>
+          <a href="/food">Food</a>
+          <a href="/events">Events</a>
+          <a href="/nearby">Nearby</a>
+        </div>
+        <a href="/merchants" className="bg-[var(--brand-gold)] text-black px-3 py-1.5 rounded-md font-semibold">
+          For Merchants
+        </a>
+      </nav>
+    </header>
+  );
+}
+
+Hero (bold copy, video-first carousel)
+
+import {useState} from "react";
+
+const slides = [
+  {type:"video", src:"/hero-video/jerk-chicken.mp4", poster:"/hero/jerk.jpg"},
+  {type:"video", src:"/hero-video/river-raft.mp4", poster:"/hero/raft.jpg"},
+  {type:"image", src:"/hero/festival.jpg"}
+];
+
+export default function Hero(){
+  const [i,setI]=useState(0);
+  const curr = slides[i];
+
+  return (
+    <section className="relative bg-[var(--bg)]">
+      <div className="max-w-7xl mx-auto p-4">
+        <div className="relative rounded-2xl overflow-hidden h-[52vh] min-h-[420px]">
+          {curr.type==="video" ? (
+            <video
+              key={curr.src}
+              className="w-full h-full object-cover"
+              src={curr.src}
+              poster={curr.poster}
+              autoPlay
+              muted
+              playsInline
+              loop
+            />
+          ) : (
+            <img className="w-full h-full object-cover" src={curr.src} alt="hero"/>
+          )}
+          <div className="absolute inset-0 bg-black/30"></div>
+          <div className="absolute left-6 bottom-6 max-w-[600px] text-white">
+            <h1 className="text-3xl md:text-5xl font-black leading-tight">
+              Find your local Jamaica—anywhere.
+            </h1>
+            <p className="mt-3 text-lg md:text-xl">
+              Deals, eats, and experiences with big Irie vibes.
+            </p>
+          </div>
+          <div className="absolute right-4 bottom-4 flex gap-2">
+            {slides.map((_,idx)=>(
+              <button
+                key={idx}
+                onClick={()=>setI(idx)}
+                className={`h-2 w-6 rounded-full ${i===idx?'bg-white':'bg-white/50'}`}
+                aria-label={`Go to slide ${idx+1}`}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+Category chips (clean)
+
+export function CategoryChips(){
+  const cats = [
+    {label:"Home", href:"/"},
+    {label:"Deals", href:"/deals"},
+    {label:"Food", href:"/food"},
+    {label:"Events", href:"/events"},
+    {label:"Nearby", href:"/nearby"}
+  ];
+  return (
+    <div className="max-w-7xl mx-auto px-4 mt-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+      {cats.map(c=>(
+        <a key={c.href} href={c.href}
+           className="rounded-xl border border-black/10 bg-white py-3 text-center font-semibold shadow-sm">
+          {c.label}
+        </a>
+      ))}
+    </div>
+  );
+}
+
+Top Merchants grid (mock data now)
+
+const merchants = [
+  {name:"Golden Krust", thumb:"/merchants/golden-krust.jpg", badge:"Top Seller"},
+  {name:"Reggae Month", thumb:"/merchants/reggae-month.jpg", badge:"Featured"},
+  {name:"Devon House", thumb:"/merchants/devon-house.jpg", badge:"New"},
+  {name:"Rick's Cafe", thumb:"/merchants/ricks.jpg", badge:"Trending"}
+];
+
+export function TopMerchants(){
+  if(!merchants?.length) return null;
+  return (
+    <section className="max-w-7xl mx-auto px-4 py-8">
+      <h2 className="text-2xl font-bold mb-4">Top in your area</h2>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {merchants.map(m => (
+          <a key={m.name} href={`/merchant/${m.name.toLowerCase().replace(/\s+/g,'-')}`}
+             className="relative rounded-2xl overflow-hidden bg-white">
+            <img src={m.thumb} alt={m.name} className="h-44 w-full object-cover"/>
+            <div className="absolute left-2 top-2 bg-black/70 text-white text-xs px-2 py-1 rounded-full">{m.badge}</div>
+            <div className="p-3 font-semibold">{m.name}</div>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+Common causes of your current issues
+	•	Wrong asset paths. Fix by moving all media into /public and referencing root paths.
+	•	Carousel rendering images because autoPlay was blocked. Ensure muted playsInline and loop.
+	•	Blue menu from default Tailwind theme. Override with CSS variables as shown.
+	•	Client exception from mapping undefined. Guard with array?.map(...) and early returns.
+	•	Emojis inside nav labels. Replace with SVG icons or plain text to keep visual clarity over the patterned background.
+
+Replit steps
+	1.	In Shell:
+
+npm i
+npm i --save react react-dom
+npm i --save tailwindcss @headlessui/react
+
+	2.	Verify public/ contains:
+
+/public/logo.svg
+/public/hero/*.jpg
+/public/hero-video/*.mp4
+/public/merchants/*.jpg
+
+	3.	Add the components above in components/.
+	4.	In your page (e.g., pages/index.tsx or app/page.tsx):
+
+import NavBar from "@/components/NavBar";
+import Hero from "@/components/Hero";
+import {CategoryChips} from "@/components/CategoryChips";
+import {TopMerchants} from "@/components/TopMerchants";
+
+export default function Home(){
+  return (
+    <>
+      <NavBar/>
+      <Hero/>
+      <CategoryChips/>
+      <TopMerchants/>
+      {/* Footer with sitemap here */}
+    </>
+  );
+}
+
+	5.	Dev server:
+
+npm run dev
+
+	6.	If video stills show, check console. Typical fix:
+
+	•	MP4 encoded H.264 + AAC.
+	•	File size under ~10–20 MB per slide for mobile.
+	•	Add crossOrigin="anonymous" only if needed.
+
+Need anything else switched to 9:16 or a specific font family? Specify the font and I will adjust the classes.

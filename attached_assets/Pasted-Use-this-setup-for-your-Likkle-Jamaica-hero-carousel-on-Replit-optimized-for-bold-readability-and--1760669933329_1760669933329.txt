@@ -1,0 +1,145 @@
+Use this setup for your Likkle Jamaica hero carousel on Replit — optimized for bold readability and the 3D logo you provided.
+
+⸻
+
+1. Font choice
+
+Use Montserrat ExtraBold or Poppins Black.
+Install via Tailwind or Google Fonts.
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+
+Tailwind config:
+
+theme: {
+  extend: {
+    fontFamily: {
+      sans: ['Montserrat', 'sans-serif']
+    }
+  }
+}
+
+
+⸻
+
+2. Hero Carousel with 3D Logo and Bold Overlay
+
+import { useState } from "react";
+
+const slides = [
+  { src: "/hero/jerk-chicken.jpg", alt: "Jerk chicken street food" },
+  { src: "/hero/festival.jpg", alt: "Reggae festival crowd" },
+  { src: "/hero/cliff-dive.jpg", alt: "Rick’s Cafe cliff dive" },
+  { src: "/hero/river-raft.jpg", alt: "Bamboo rafting in Jamaica" },
+  { src: "/hero/delivery.jpg", alt: "Local food delivery scene" },
+];
+
+export default function HeroCarousel() {
+  const [i, setI] = useState(0);
+  const curr = slides[i];
+
+  return (
+    <section className="relative overflow-hidden h-[70vh] min-h-[520px] bg-black">
+      <img
+        src={curr.src}
+        alt={curr.alt}
+        className="absolute inset-0 w-full h-full object-cover opacity-90"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/30 to-transparent" />
+
+      {/* 3D Logo */}
+      <div className="absolute top-10 left-8 md:left-16 z-20">
+        <img
+          src="/logo-3d.png"
+          alt="Likkle Jamaica Logo"
+          className="w-44 md:w-60 drop-shadow-[0_5px_15px_rgba(0,0,0,0.6)]"
+        />
+      </div>
+
+      {/* Bold Text */}
+      <div className="absolute bottom-16 left-8 md:left-16 max-w-xl z-20">
+        <h1 className="text-4xl md:text-6xl font-extrabold leading-tight text-white drop-shadow-[0_4px_6px_rgba(0,0,0,0.7)]">
+          Find your local Jamaica—anywhere.
+        </h1>
+        <p className="mt-4 text-lg md:text-2xl text-white/90 font-semibold">
+          Deals, eats, and experiences with big Irie vibes.
+        </p>
+      </div>
+
+      {/* Navigation dots */}
+      <div className="absolute bottom-6 left-0 right-0 flex justify-center gap-3 z-30">
+        {slides.map((_, idx) => (
+          <button
+            key={idx}
+            onClick={() => setI(idx)}
+            className={`h-2 w-6 rounded-full ${
+              i === idx ? "bg-white" : "bg-white/40"
+            }`}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+
+⸻
+
+3. Replit Folder Structure
+
+/public
+  ├─ logo-3d.png                ← your uploaded 3D logo
+  ├─ hero/
+      ├─ jerk-chicken.jpg
+      ├─ festival.jpg
+      ├─ cliff-dive.jpg
+      ├─ river-raft.jpg
+      ├─ delivery.jpg
+
+If you plan to animate the hero later:
+	•	Add short 5–7s MP4 loops in /public/hero-video/.
+	•	Modify the img block to conditionally render <video> instead.
+
+⸻
+
+4. Quick CSS enhancements
+
+Add to globals.css for mobile readability:
+
+h1, h2, h3, p {
+  text-rendering: optimizeLegibility;
+}
+
+@media (max-width: 640px) {
+  h1 {
+    font-size: 2rem;
+    line-height: 1.2;
+  }
+  p {
+    font-size: 1rem;
+  }
+}
+
+
+⸻
+
+5. Implementation Steps on Replit
+	1.	Place hero images and logo in /public/ as shown.
+	2.	Create /components/HeroCarousel.jsx.
+	3.	Import into homepage:
+
+import HeroCarousel from "@/components/HeroCarousel";
+...
+<HeroCarousel />
+
+
+	4.	Run:
+
+npm run dev
+
+
+	5.	Check for white text contrast — adjust with gradient or darker overlay if background too bright.
+
+⸻
+
+Would you like me to output the version that automatically fades through slides (no manual buttons) and supports MP4 autoplay when available?

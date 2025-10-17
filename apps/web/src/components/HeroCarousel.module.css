@@ -1,0 +1,44 @@
+.wrap {
+  position: relative;
+  aspect-ratio: 16/9;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.05);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.slideActive {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.copyBox {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 24px;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.55));
+  color: white;
+}
+
+.copyBox h1 {
+  font-size: clamp(24px, 3.5vw, 44px);
+  margin: 0 0 6px;
+}
+
+.copyBox p {
+  opacity: 0.95;
+}

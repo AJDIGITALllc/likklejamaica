@@ -1,0 +1,15 @@
+:root {
+  --irie-green: #1FA97A;
+  --irie-gold: #FFC247;
+  --irie-red: #E44F3B;
+  --irie-deep: #0B2E2A;
+  --irie-sand: #F6F0E6;
+}
+
+body {
+  background: var(--irie-sand);
+  color: #121212;
+  background-image: url('/assets/wallpaper/likkle-wall.webp');
+  background-size: 400px;
+  background-repeat: repeat;
+}

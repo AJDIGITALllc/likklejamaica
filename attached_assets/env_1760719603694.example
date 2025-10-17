@@ -1,0 +1,2 @@
+# ImageKit Configuration
+NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT=https://ik.imagekit.io/your-imagekit-id

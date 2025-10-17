@@ -1,0 +1,75 @@
+Here’s the final homepage wireframe section map for your dev and design team to follow for Likkle Jamaica — consistent with your black-gold-white scheme and cultural layout logic:
+
+⸻
+
+🧱 STRUCTURAL WIREFRAME SPEC
+
+1. Navigation Bar (fixed, black background)
+	•	Left: Likkle Jamaica logo
+	•	Center: Menu links — Home, Deals, Food, Events, Nearby, Stay
+	•	Right: Icons — search, profile, merchant portal (“For Merchants”), and Ask Natty button (green).
+
+⸻
+
+2. Above the Fold / Hero Section
+	•	Full-width carousel (MP4 background) with overlay headline:
+“Find your local Jamaica — anywhere.”
+	•	Subheadline: “Deals, eats, and experiences with big Irie vibes.”
+	•	Primary CTA: “Get Started” (gold button, black text).
+	•	Secondary CTA: “Become a Merchant” (black button, gold text).
+	•	Include subtle repeating 3D logo pattern background for depth.
+
+⸻
+
+3. Featured Deals Block
+	•	Title: Featured Deals / Deals Near You / Trending
+	•	Display as horizontal card carousel (3–4 visible per scroll).
+	•	Each card: white base, gold border accent, shadow rgba(0,0,0,0.1).
+	•	Meta info: merchant name, category badge, discount tag, location pin, price.
+
+⸻
+
+4. Category Buttons
+Grid of 6 rounded rectangles (black background, white icons + gold hover):
+	•	Food 🍲
+	•	Drinks 🍹
+	•	Stay 🏡
+	•	Events 🎫
+	•	Travel ✈️
+	•	Nearby 📍
+
+Each links to category feed.
+
+⸻
+
+5. Creator Feed Carousel
+	•	Label: “From Our Community”
+	•	Horizontal scroll of 9:16 creator posts (mock social POV).
+	•	Thumbnails with user handle + product tag overlay.
+
+⸻
+
+6. Logo Carousel (black background)
+	•	Infinite scroll of partner logos (e.g., Golden Krust, Walkerswood, Reggae Month).
+	•	Gradient fade edges (rgba(0,0,0,1) → transparent).
+
+⸻
+
+7. Newsletter Sign-Up CTA
+	•	White block section with centered copy:
+“Join the movement. Get exclusive Irie deals weekly.”
+	•	Email input + gold “Subscribe” button.
+
+⸻
+
+8. Footer (black background)
+	•	Columns:
+	•	Shop: Deals, Food, Events, Stay
+	•	For Merchants: Join, Pricing, Guidelines, Dashboard
+	•	Company: About, Careers, Contact
+	•	Divider line, then centered socials @likklejamaica — Instagram · TikTok · Facebook · YouTube · LinkedIn
+	•	Copyright © 2025 Likkle Jamaica | AJ Digital LLC
+
+⸻
+
+Would you like this turned into a high-fidelity Figma/Canva layout mock or a developer handoff file (HTML/CSS + JSON structure) next?

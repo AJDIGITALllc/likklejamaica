@@ -1,0 +1,241 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Likkle Jamaica — Homepage</title>
+  <style>
+    :root{
+      --black:#000000;
+      --gold:#FFD700;
+      --white:#FFFFFF;
+      --gray-900:#111111;
+      --gray-700:#2b2b2b;
+      --radius:14px;
+      --gap:16px;
+      --maxw:1200px;
+      --shadow:0 6px 18px rgba(0,0,0,.12);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--black);color:var(--white);font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif}
+    a{color:var(--white);text-decoration:none}
+    .container{max-width:var(--maxw);margin:0 auto;padding:0 16px}
+    /* NAV */
+    .nav{position:sticky;top:0;z-index:50;background:var(--black);border-bottom:1px solid #141414}
+    .nav-inner{display:flex;align-items:center;justify-content:space-between;height:64px}
+    .nav-left{display:flex;gap:12px;align-items:center}
+    .brand{font-weight:900;letter-spacing:.4px}
+    .menu{display:flex;gap:20px}
+    .menu a{opacity:.9}
+    .nav-right{display:flex;gap:12px;align-items:center}
+    .btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:999px;padding:10px 16px;font-weight:700}
+    .btn-primary{background:var(--gold);color:var(--black)}
+    .btn-ghost{border-color:#333}
+    /* HERO */
+    .hero{position:relative;background:#0a0a0a}
+    .hero-media{aspect-ratio:16/9;width:100%;background:#080808 url('banner_placeholder.jpg') center/cover no-repeat}
+    .hero-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:32px;background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,.65))}
+    .hero-content{max-width:900px;text-align:center}
+    .hero h1{font-size:clamp(28px,4.2vw,56px);line-height:1.05;margin:0 0 12px;font-weight:900}
+    .hero p{opacity:.95;margin:0 0 20px}
+    .hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+    .btn-black{background:var(--black);color:var(--gold);border:1px solid var(--gold)}
+    /* SECTION */
+    section{padding:28px 0}
+    .section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .section-title h2{font-size:clamp(18px,2.4vw,28px);margin:0}
+    /* CARDS */
+    .carousel{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px, 1fr);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:2px}
+    .card{background:var(--white);color:var(--black);border-radius:var(--radius);box-shadow:var(--shadow);scroll-snap-align:start;overflow:hidden;border:2px solid var(--gold)}
+    .card-media{aspect-ratio:4/3;background:#efefef}
+    .card-body{padding:10px 12px}
+    .badge{display:inline-block;font-size:12px;border-radius:999px;border:1px solid var(--black);padding:2px 8px;margin-right:6px}
+    .meta{display:flex;gap:8px;align-items:center;font-size:12px;color:#222;margin-top:6px}
+    /* CATEGORY BUTTONS */
+    .categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+    .cat{display:flex;align-items:center;justify-content:center;border:1px solid #2a2a2a;border-radius:12px;padding:16px;background:#0e0e0e;transition:all .2s}
+    .cat:hover{transform:translateY(-2px);border-color:var(--gold)}
+    /* CREATOR FEED */
+    .creator-feed{display:grid;grid-auto-flow:column;grid-auto-columns:160px;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory}
+    .post{height:280px;background:#1a1a1a;border-radius:12px;scroll-snap-align:start;position:relative}
+    .post::after{content:'POV';position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.6);padding:4px 8px;border-radius:6px;border:1px solid #333;font-size:12px}
+    /* LOGO BELT */
+    .logo-belt{position:relative;background:var(--black);padding:14px 0;overflow:hidden;border-top:1px solid #141414;border-bottom:1px solid #141414}
+    .belt{display:flex;gap:32px;animation:scroll 24s linear infinite}
+    .belt img{height:28px;opacity:.9;filter:grayscale(100%)}
+    .fade-l, .fade-r{position:absolute;top:0;bottom:0;width:80px;pointer-events:none}
+    .fade-l{left:0;background:linear-gradient(90deg, var(--black), transparent)}
+    .fade-r{right:0;background:linear-gradient(270deg, var(--black), transparent)}
+    @keyframes scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+    /* NEWSLETTER */
+    .newsletter{background:var(--white);color:var(--black);border-radius:12px;padding:18px;display:grid;gap:8px}
+    .input{display:flex;gap:8px}
+    .input input{flex:1;padding:12px 14px;border-radius:999px;border:1px solid #ddd}
+    /* FOOTER */
+    footer{background:var(--black);border-top:1px solid #141414;margin-top:20px}
+    .footer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:18px;padding:20px 0}
+    .footer-col h4{margin:0 0 8px}
+    .socials{display:flex;gap:12px;flex-wrap:wrap;opacity:.9}
+    .copyright{opacity:.6;font-size:12px;padding:10px 0;border-top:1px solid #141414}
+    /* RESPONSIVE */
+    @media (max-width:720px){
+      .menu{display:none}
+      .hero-media{aspect-ratio:9/16}
+      .belt img{height:22px}
+    }
+  </style>
+</head>
+<body>
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="container nav-inner">
+      <div class="nav-left">
+        <div class="brand">Likkle Jamaica</div>
+      </div>
+      <div class="menu">
+        <a href="#">Home</a>
+        <a href="#">Deals</a>
+        <a href="#">Food</a>
+        <a href="#">Events</a>
+        <a href="#">Nearby</a>
+        <a href="#">Stay</a>
+      </div>
+      <div class="nav-right">
+        <a class="btn btn-ghost" href="#">Search</a>
+        <a class="btn btn-ghost" href="#">For Merchants</a>
+        <a class="btn btn-primary" href="#">Ask Natty</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-media"></div>
+    <div class="hero-overlay">
+      <div class="hero-content">
+        <h1>Find your local Jamaica — anywhere</h1>
+        <p>Deals, eats, and experiences. All in one marketplace.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#">Get Started</a>
+          <a class="btn btn-black" href="#">Become a Merchant</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- FEATURED / NEAR YOU / TRENDING -->
+    <section>
+      <div class="section-title">
+        <h2>Featured Deals</h2>
+        <div class="tabs">
+          <a href="#" class="badge">Near You</a>
+          <a href="#" class="badge">Trending</a>
+        </div>
+      </div>
+      <div class="carousel">
+        <!-- Repeat: Deal Card -->
+        <article class="card">
+          <div class="card-media"></div>
+          <div class="card-body">
+            <div><span class="badge">Food</span><span class="badge">-35%</span></div>
+            <strong>Jerk Chicken Combo</strong>
+            <div class="meta">📍 Miami · $9.99</div>
+          </div>
+        </article>
+        <article class="card"><div class="card-media"></div><div class="card-body"><div><span class="badge">Events</span><span class="badge">-20%</span></div><strong>Reggae Fest Night</strong><div class="meta">📍 Kingston · $24</div></div></article>
+        <article class="card"><div class="card-media"></div><div class="card-body"><div><span class="badge">Travel</span><span class="badge">-15%</span></div><strong>Blue Hole Tour</strong><div class="meta">📍 Ocho Rios · $59</div></div></article>
+        <article class="card"><div class="card-media"></div><div class="card-body"><div><span class="badge">Stay</span><span class="badge">-18%</span></div><strong>Negril Beachstay</strong><div class="meta">📍 Negril · $119</div></div></article>
+      </div>
+    </section>
+
+    <!-- CATEGORIES -->
+    <section>
+      <div class="section-title"><h2>Categories</h2></div>
+      <div class="categories">
+        <a class="cat" href="#">🍲 Food</a>
+        <a class="cat" href="#">🍹 Drinks</a>
+        <a class="cat" href="#">🏡 Stay</a>
+        <a class="cat" href="#">🎫 Events</a>
+        <a class="cat" href="#">✈️ Travel</a>
+        <a class="cat" href="#">📍 Nearby</a>
+      </div>
+    </section>
+
+    <!-- CREATOR FEED -->
+    <section>
+      <div class="section-title"><h2>From Our Community</h2></div>
+      <div class="creator-feed">
+        <div class="post"></div>
+        <div class="post"></div>
+        <div class="post"></div>
+        <div class="post"></div>
+        <div class="post"></div>
+        <div class="post"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- LOGO BELT -->
+  <div class="logo-belt">
+    <div class="fade-l"></div>
+    <div class="container">
+      <div class="belt">
+        <img src="logo1.svg" alt="logo1" />
+        <img src="logo2.svg" alt="logo2" />
+        <img src="logo3.svg" alt="logo3" />
+        <img src="logo4.svg" alt="logo4" />
+        <img src="logo5.svg" alt="logo5" />
+        <img src="logo1.svg" alt="logo1" />
+        <img src="logo2.svg" alt="logo2" />
+        <img src="logo3.svg" alt="logo3" />
+        <img src="logo4.svg" alt="logo4" />
+        <img src="logo5.svg" alt="logo5" />
+      </div>
+    </div>
+    <div class="fade-r"></div>
+  </div>
+
+  <!-- NEWSLETTER -->
+  <div class="container">
+    <section class="newsletter">
+      <strong>Join the movement. Get exclusive Irie deals weekly.</strong>
+      <div class="input">
+        <input placeholder="Enter your email" />
+        <button class="btn btn-primary">Subscribe</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container footer-grid">
+      <div class="footer-col">
+        <h4>Shop</h4>
+        <div><a href="#">Deals</a></div>
+        <div><a href="#">Food</a></div>
+        <div><a href="#">Events</a></div>
+        <div><a href="#">Stay</a></div>
+      </div>
+      <div class="footer-col">
+        <h4>For Merchants</h4>
+        <div><a href="#">Join</a></div>
+        <div><a href="#">Pricing</a></div>
+        <div><a href="#">Guidelines</a></div>
+        <div><a href="#">Dashboard</a></div>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <div><a href="#">About</a></div>
+        <div><a href="#">Careers</a></div>
+        <div><a href="#">Contact</a></div>
+      </div>
+    </div>
+    <div class="container" style="padding-bottom:14px">
+      <div class="socials">@likklejamaica · Instagram · TikTok · Facebook · YouTube · LinkedIn</div>
+      <div class="copyright">© 2025 Likkle Jamaica | AJ DIGITAL LLC</div>
+    </div>
+  </footer>
+</body>
+</html>

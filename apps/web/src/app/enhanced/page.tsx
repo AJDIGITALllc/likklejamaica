@@ -1,6 +1,7 @@
 import HeroAutoFade from "@/components/HeroAutoFade";
 import LogoMarquee from "@/components/LogoMarquee";
 import CategoryChips from "@/components/CategoryChips";
+import FeaturedDeals from "@/components/FeaturedDeals";
 import SocialFeedCarousel from "@/components/SocialFeedCarousel";
 import ChatbotBubble from "@/components/ChatbotBubble";
 import IconBar from "@/components/IconBar";
@@ -19,9 +20,9 @@ export default function EnhancedHome() {
       
       <CategoryChips />
       
-      <main style={{ padding: "16px 16px 0" }}>
-        <div style={{ height: 18 }} />
-        <IconBar />
+      <FeaturedDeals />
+      
+      <main style={{ padding: "0 16px" }}>
         <div style={{ height: 24 }} />
         
         <h2 className="text-2xl md:text-3xl font-bold mb-4" style={{ color: "var(--irie-deep)" }}>

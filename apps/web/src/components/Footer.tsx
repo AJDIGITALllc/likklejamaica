@@ -38,7 +38,7 @@ const socials = [
 
 export default function Footer() {
   return (
-    <footer className="bg-[#0B1220] text-white mt-12">
+    <footer className="bg-black text-white mt-12">
       <div className="max-w-7xl mx-auto px-4 py-12 grid gap-8 sm:grid-cols-2 md:grid-cols-4">
         {Object.entries(sitemap).map(([section, links]) => (
           <div key={section}>

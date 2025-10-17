@@ -1,10 +1,10 @@
 import Link from "next/link";
 
 const merchants = [
-  { name: "Golden Krust", thumb: "/assets/partners/Likkle_Jamaica_Partner_Logos_GoldenKrust.png", badge: "Top Seller" },
-  { name: "Reggae Month", thumb: "/assets/partners/Likkle_Jamaica_Partner_Logos_ReggaeMonth.png", badge: "Featured" },
-  { name: "Blue Mountain Coffee", thumb: "/assets/partners/Likkle_Jamaica_Partner_Logos_BlueMountianCoffe.png", badge: "New" },
-  { name: "Walkerswood", thumb: "/assets/partners/Likkle_Jamaica_Partner_Logos_Walkerswood.png", badge: "Trending" },
+  { name: "Golden Krust", thumb: "/partners/golden-krust.png", badge: "Top Seller" },
+  { name: "Reggae Month", thumb: "/partners/reggae-month.png", badge: "Featured" },
+  { name: "Blue Mountain Coffee", thumb: "/partners/blue-mountain.png", badge: "New" },
+  { name: "Walkerswood", thumb: "/partners/walkerswood.png", badge: "Trending" },
 ];
 
 export default function TopMerchants() {

@@ -39,13 +39,13 @@ export default function HeroAutoFade() {
 
   return (
     <section className="relative overflow-hidden h-[70vh] min-h-[520px] bg-black">
-      <div className="absolute inset-0">
+      <div className="absolute inset-0 bg-black">
         {slides.map((s, idx) => (
           <Slide key={idx} s={s} active={idx === i} />
         ))}
       </div>
 
-      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/30 to-transparent pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/50 to-black/30 pointer-events-none" />
 
       <div className="absolute bottom-16 left-8 md:left-16 max-w-xl z-20">
         <h1 className="text-4xl md:text-6xl font-extrabold leading-tight text-white drop-shadow-[0_4px_6px_rgba(0,0,0,0.7)]">

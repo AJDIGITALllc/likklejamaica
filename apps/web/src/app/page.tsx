@@ -22,6 +22,12 @@ export default function HomePage() {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link 
+              href="/enhanced"
+              className="bg-gradient-to-r from-green-600 to-yellow-500 text-white px-8 py-4 rounded-lg text-lg font-bold hover:opacity-90 transition shadow-xl"
+            >
+              🌴 See New Caribbean UI
+            </Link>
+            <Link 
               href="/deals"
               className="bg-black text-yellow-400 px-8 py-4 rounded-lg text-lg font-bold hover:bg-gray-900 transition shadow-xl"
             >

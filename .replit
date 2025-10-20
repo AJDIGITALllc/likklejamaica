@@ -58,10 +58,6 @@ externalPort = 4200
 localPort = 46011
 externalPort = 3001
 
-[[ports]]
-localPort = 46287
-externalPort = 5173
-
 [deployment]
 deploymentTarget = "autoscale"
 run = ["bash", "-c", "cd apps/web && pnpm run start"]

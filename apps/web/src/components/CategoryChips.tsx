@@ -1,15 +1,13 @@
+"use client";
 import Link from "next/link";
+import Image from "next/image";
+import { categories } from "@/lib/categories";
 
-const categories = [
-  { label: "Food", icon: "🍲", href: "/food" },
-  { label: "Drinks", icon: "🍹", href: "/drinks" },
-  { label: "Events", icon: "🎫", href: "/events" },
-  { label: "Stay", icon: "🏡", href: "/stay" },
-  { label: "Travel", icon: "✈️", href: "/travel" },
-  { label: "Nearby", icon: "📍", href: "/nearby" },
-];
+type CategoryChipsProps = {
+  onClick?: (id: string) => void;
+};
 
-export default function CategoryChips() {
+export default function CategoryChips({ onClick }: CategoryChipsProps = {}) {
   return (
     <div className="py-8">
       <div className="bg-black text-white py-6 mb-8">
@@ -19,16 +17,24 @@ export default function CategoryChips() {
       </div>
       <div className="max-w-7xl mx-auto px-4">
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-        {categories.map(({ label, icon, href }) => (
-          <Link
-            key={href}
-            href={href}
-            className="flex flex-col items-center justify-center bg-black text-white p-6 rounded-xl shadow-lg hover:shadow-xl hover:bg-gray-900 transition-all group"
-          >
-            <span className="text-4xl mb-2 group-hover:scale-110 transition-transform">{icon}</span>
-            <span className="font-semibold text-sm">{label}</span>
-          </Link>
-        ))}
+          {categories.map((c) => (
+            <Link
+              key={c.id}
+              href={c.href}
+              onClick={() => onClick?.(c.id)}
+              className="flex flex-col items-center justify-center bg-black text-white p-6 rounded-xl shadow-lg hover:shadow-xl hover:translate-x-1 hover:-translate-y-1 transition-all group"
+            >
+              <div className="relative mx-auto mb-3 h-12 w-12">
+                <Image 
+                  src={`${c.icon}?tr=h-96,w-96,fo-auto,q-85`} 
+                  alt={c.name} 
+                  fill 
+                  className="object-contain group-hover:scale-110 transition-transform" 
+                />
+              </div>
+              <span className="font-semibold text-sm">{c.name}</span>
+            </Link>
+          ))}
         </div>
       </div>
     </div>

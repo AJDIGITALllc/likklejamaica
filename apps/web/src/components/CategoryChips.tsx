@@ -24,14 +24,9 @@ export default function CategoryChips({ onClick }: CategoryChipsProps = {}) {
               onClick={() => onClick?.(c.id)}
               className="flex flex-col items-center justify-center bg-black text-white p-6 rounded-xl shadow-lg hover:shadow-xl hover:translate-x-1 hover:-translate-y-1 transition-all group"
             >
-              <div className="relative mx-auto mb-3 h-12 w-12">
-                <Image 
-                  src={`${c.icon}?tr=h-96,w-96,fo-auto,q-85`} 
-                  alt={c.name} 
-                  fill 
-                  className="object-contain group-hover:scale-110 transition-transform" 
-                />
-              </div>
+              <span className="text-4xl mb-2 group-hover:scale-110 transition-transform">
+                {c.emoji}
+              </span>
               <span className="font-semibold text-sm">{c.name}</span>
             </Link>
           ))}

@@ -27,6 +27,10 @@ export const checkoutCreate = functions.https.onRequest(
       }
       const item = snap.data() as any;
       const amount = Math.round(Number(item.price || 0) * 100);
+      if (amount <= 0) {
+        res.status(400).json({ error: "invalid amount" });
+        return;
+      }
 
       const pi = await stripe.paymentIntents.create({
         amount,

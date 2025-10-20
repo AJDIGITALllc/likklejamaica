@@ -14,7 +14,7 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string, {
  * - Creates destination charge to partner with application_fee_amount (rev share)
  * - Creates orders/{orderId}
  */
-export const checkoutCreate = functions.https.onCall(async (data, context) => {
+export const checkoutCreateHandler = async (data: any, context: functions.https.CallableContext) => {
   const uid = context.auth?.uid || "anon";
   const { dealId, partnerId } = (data ?? {}) as {
     dealId: string;
@@ -32,7 +32,7 @@ export const checkoutCreate = functions.https.onCall(async (data, context) => {
   }
 
   // Rev-share: simple 10% platform fee (adjust or move to config)
-  const platformFeeCents = Math.floor(amountCents * 0.10);
+  const platformFeeCents = Math.max(1, Math.floor(amountCents * 0.10));
   const destination = await getStripeAccountId(partnerId);
 
   // Create Firestore order shell
@@ -62,4 +62,6 @@ export const checkoutCreate = functions.https.onCall(async (data, context) => {
   });
 
   return { clientSecret: intent.client_secret, orderId };
-});
+};
+
+export const checkoutCreate = functions.https.onCall(checkoutCreateHandler);

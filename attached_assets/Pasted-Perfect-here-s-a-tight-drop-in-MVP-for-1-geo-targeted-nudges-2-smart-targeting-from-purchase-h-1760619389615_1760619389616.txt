@@ -1,0 +1,304 @@
+Perfect—here’s a tight, drop-in MVP for (1) geo-targeted nudges, (2) smart targeting from purchase history, and (3) delivery/pickup buttons with DoorDash/Uber Eats links. It fits your Firebase stack and works on both Web (Next) and Mobile (Expo).
+
+⸻
+
+Firestore shape (additions)
+	•	users/{uid} → { homeCity?: string, lastCity?: string }
+	•	users/{uid}/prefs/taste → { tags: string[] }   ← auto-maintained from orders
+	•	deals/{dealId} →
+
+{
+  title: string,
+  priceCents: number,
+  partnerId: string,
+  tags: string[],            // e.g. ["patties","bakery","spicy"]
+  geo: { lat: number, lng: number },
+  delivery?: {
+    pickup: boolean,         // show “Pickup”
+    providers?: Array<{
+      name: "doordash" | "uber_eats",
+      orderUrl: string       // deep link
+    }>
+  }
+}
+
+
+	•	orders/{orderId} → { uid, dealId, tags: string[], city: string, ... }
+
+You already write orders—just ensure tags on order is copied from the deal (used for taste).
+
+⸻
+
+Cloud Functions (drop these files)
+
+functions/src/geo.ts
+
+import * as functions from "firebase-functions";
+import { db, admin } from "./init";
+
+/** Haversine helper */
+function km(a:{lat:number,lng:number}, b:{lat:number,lng:number}) {
+  const R = 6371, dLat = (b.lat-a.lat)*Math.PI/180, dLng=(b.lng-a.lng)*Math.PI/180;
+  const s1 = Math.sin(dLat/2), s2 = Math.sin(dLng/2);
+  const c = 2 * Math.asin(Math.sqrt(s1*s1 + Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*s2*s2));
+  return R*c;
+}
+
+/**
+ * Callable: recommendNearby
+ * Body: { lat:number, lng:number, radiusKm?:number }
+ * Uses user taste tags to score deals; returns top matches within radius.
+ */
+export const recommendNearby = functions.https.onCall(async (data, ctx) => {
+  const uid = ctx.auth?.uid;
+  if (!uid) throw new functions.https.HttpsError("unauthenticated", "Sign in required");
+
+  const { lat, lng, radiusKm = 15 } = data || {};
+  if (typeof lat !== "number" || typeof lng !== "number")
+    throw new functions.https.HttpsError("invalid-argument", "lat/lng required");
+
+  const tasteSnap = await db.collection("users").doc(uid).collection("prefs").doc("taste").get();
+  const tasteTags: string[] = (tasteSnap.data()?.tags || []).map((t: string) => t.toLowerCase());
+
+  // MVP: fetch up to 200 deals (index later or use geofire in v2)
+  const dealsSnap = await db.collection("deals").limit(200).get();
+  const here = { lat, lng };
+
+  const scored = dealsSnap.docs
+    .map(d => ({ id: d.id, ...(d.data() as any) }))
+    .filter(d => d.geo?.lat && d.geo?.lng)
+    .map(d => {
+      const dist = km(here, d.geo);
+      const overlap = (d.tags || []).map((t:string)=>t.toLowerCase()).filter((t:string)=>tasteTags.includes(t)).length;
+      // simple score: closer + more tag overlap
+      const score = (overlap * 10) - dist; // tweak weights later
+      return { ...d, distKm: dist, score };
+    })
+    .filter(d => d.distKm <= radiusKm)
+    .sort((a,b)=>b.score - a.score)
+    .slice(0, 20);
+
+  return { deals: scored };
+});
+
+/**
+ * Trigger: on order write → update taste + optional city ping
+ * Requires orders to include { uid, tags: string[], city?: string }
+ */
+export const onOrderWrite = functions.firestore
+  .document("orders/{orderId}")
+  .onWrite(async (chg, ctx) => {
+    const after = chg.after.exists ? chg.after.data() : null;
+    if (!after) return;
+
+    const { uid, tags = [], city } = after as any;
+    if (!uid) return;
+
+    // merge taste tags
+    const tasteRef = db.collection("users").doc(uid).collection("prefs").doc("taste");
+    await db.runTransaction(async (trx) => {
+      const cur = (await trx.get(tasteRef)).data() || { tags: [] as string[] };
+      const merged = Array.from(new Set([...(cur.tags||[]), ...tags])).slice(0, 50);
+      trx.set(tasteRef, { tags: merged }, { merge: true });
+    });
+
+    // update lastCity (used for "new area" nudges)
+    if (city) {
+      await db.collection("users").doc(uid).set({ lastCity: city }, { merge: true });
+    }
+  });
+
+functions/src/index.ts (append exports)
+
+export { recommendNearby, onOrderWrite } from "./geo";
+
+
+⸻
+
+Web – Geo nudge + delivery buttons
+
+apps/web/src/components/GeoNudge.tsx
+
+"use client";
+import { useEffect, useState } from "react";
+import { httpsCallable, getFunctions } from "firebase/functions";
+import Link from "next/link";
+
+type Deal = {
+  id: string;
+  title: string;
+  distKm: number;
+  tags?: string[];
+  delivery?: { pickup?: boolean; providers?: { name: "doordash"|"uber_eats"; orderUrl: string }[] };
+};
+
+export default function GeoNudge() {
+  const [deals, setDeals] = useState<Deal[]>([]);
+  const [err, setErr] = useState("");
+
+  useEffect(() => {
+    if (!("geolocation" in navigator)) return;
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+      try {
+        const fn = httpsCallable(getFunctions(), "recommendNearby");
+        const res: any = await fn({ lat: pos.coords.latitude, lng: pos.coords.longitude, radiusKm: 15 });
+        setDeals(res.data.deals || []);
+      } catch (e:any) {
+        setErr(e?.message || "Failed to load recommendations");
+      }
+    });
+  }, []);
+
+  if (err || deals.length === 0) return null;
+
+  const top = deals[0];
+  return (
+    <div style={{ background:"#FFF7E5", border:"1px solid #F6D087", padding:12, borderRadius:12, margin:"12px 0" }}>
+      <b>Nearby pick for you:</b> {top.title} <span style={{opacity:0.7}}>({top.distKm.toFixed(1)} km)</span>
+      <div style={{ marginTop:8, display:"flex", gap:8 }}>
+        {top.delivery?.pickup && <Link href={`/deal/${top.id}`} className="btn">Pickup</Link>}
+        {top.delivery?.providers?.map((p, i) => (
+          <a key={i} href={p.orderUrl} target="_blank" rel="noreferrer" className="btn">
+            {p.name === "doordash" ? "DoorDash" : "Uber Eats"}
+          </a>
+        ))}
+      </div>
+      <style jsx>{`.btn{padding:6px 10px;border:1px solid #ccc;border-radius:8px;}`}</style>
+    </div>
+  );
+}
+
+Drop <GeoNudge /> near your home/feed page header.
+
+Deal card (delivery/pickup buttons)
+
+apps/web/src/components/DealActions.tsx
+
+"use client";
+export default function DealActions({ deal }: { deal: any }) {
+  return (
+    <div style={{display:"flex", gap:8}}>
+      {deal.delivery?.pickup && <a href={`/deal/${deal.id}`} className="btn">Pickup</a>}
+      {deal.delivery?.providers?.map((p:any, i:number) => (
+        <a key={i} href={p.orderUrl} target="_blank" rel="noreferrer" className="btn">
+          {p.name === "doordash" ? "DoorDash" : "Uber Eats"}
+        </a>
+      ))}
+      <style jsx>{`.btn{padding:6px 10px;border:1px solid #ccc;border-radius:8px;}`}</style>
+    </div>
+  );
+}
+
+
+⸻
+
+Mobile (Expo) – Geo nudge component
+
+apps/mobile/app/components/GeoNudge.tsx
+
+import React, { useEffect, useState } from "react";
+import { View, Text, Button, Linking } from "react-native";
+import * as Location from "expo-location";
+import { getFunctions, httpsCallable } from "firebase/functions";
+
+type Deal = {
+  id: string; title: string; distKm: number;
+  delivery?: { pickup?: boolean; providers?: { name:"doordash"|"uber_eats"; orderUrl:string }[] }
+};
+
+export default function GeoNudge({ goToDeal }:{ goToDeal:(id:string)=>void }) {
+  const [deal, setDeal] = useState<Deal | null>(null);
+
+  useEffect(() => {
+    (async () => {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== "granted") return;
+      const pos = await Location.getCurrentPositionAsync({});
+      const fn = httpsCallable(getFunctions(), "recommendNearby");
+      const res: any = await fn({ lat: pos.coords.latitude, lng: pos.coords.longitude, radiusKm: 15 });
+      if (res.data?.deals?.length) setDeal(res.data.deals[0]);
+    })();
+  }, []);
+
+  if (!deal) return null;
+
+  return (
+    <View style={{ backgroundColor:"#FFF7E5", borderColor:"#F6D087", borderWidth:1, padding:12, borderRadius:12, marginVertical:12 }}>
+      <Text style={{ fontWeight:"600" }}>Nearby pick:</Text>
+      <Text>{deal.title} ({deal.distKm.toFixed(1)} km)</Text>
+      <View style={{ flexDirection:"row", gap:8, marginTop:8 }}>
+        {deal.delivery?.pickup && <Button title="Pickup" onPress={()=>goToDeal(deal.id)} />}
+        {deal.delivery?.providers?.map((p, i) => (
+          <Button key={i} title={p.name === "doordash" ? "DoorDash" : "Uber Eats"} onPress={()=>Linking.openURL(p.orderUrl)} />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+Use in your home screen:
+ <GeoNudge goToDeal={(id)=>router.push(/deal/${id})} /> 
+
+⸻
+
+“New area” friendly notification
+
+When user city changes (you decide city detection logic), write users/{uid}.lastCity. On app open, if detected city ≠ lastCity, show a banner + call recommendNearby.
+
+Web/Mobile check (pseudo):
+
+// after geocoding or city lookup
+const city = detectedCityName;
+const userRef = doc(db, "users", uid);
+const snap = await getDoc(userRef);
+if (snap.data()?.lastCity !== city) {
+  // show “Welcome to {city}! Here’s a local Jamaican bakery…” nudge
+  await setDoc(userRef, { lastCity: city }, { merge: true });
+}
+
+(Geocoding source is your choice; for MVP you can skip city name and just show a generic “new area” message if distance from last lat/lng > X km.)
+
+⸻
+
+Admin/Partner authoring (delivery & geo)
+
+Add simple inputs in your existing deal creation UI:
+
+// form fields to save on deal
+geo.lat, geo.lng,
+delivery.pickup (checkbox),
+delivery.providers[]: { name, orderUrl }
+
+
+⸻
+
+Security (rules snippet to allow reads and safe writes)
+
+match /databases/{db}/documents {
+  match /deals/{dealId} { allow read: if true; }
+  match /users/{uid}/prefs/{doc} {
+    allow read: if request.auth != null && request.auth.uid == uid;
+    allow write: if request.auth != null && request.auth.uid == uid;
+  }
+  match /orders/{orderId} {
+    allow read: if resource.data.uid == request.auth.uid || // owner
+                 // also allow admin/partner reads as you define
+                 false;
+    allow write: if false; // only via functions
+  }
+  match /ledgers/{doc} {
+    allow read: if /* admin or partner with matching partnerId */ false;
+  }
+}
+
+
+⸻
+
+What you get
+	•	Smart targeting: overlap of user taste tags with nearby deals.
+	•	Geo nudge on web + mobile that calls your callable and surfaces pickup/delivery.
+	•	Delivery integration: neutral buttons linking out to DoorDash/Uber Eats (or “Pickup” route).
+	•	Taste learning: automatic tag merge from orders.
+	•	“New area” banner logic via lastCity.
+
+This is lean, production-shaped, and easy to iterate (swap in GeoFire/Maps later for scalable geo queries, add push notifications via FCM, and expand provider adapters).

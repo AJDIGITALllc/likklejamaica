@@ -1,0 +1,67 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Poppins:wght@700;800;900&display=swap');
+
+:root {
+  /* Caribbean Irie Theme */
+  --irie-green: #1FA97A;
+  --irie-gold: #FFC247;
+  --irie-red: #E44F3B;
+  --irie-deep: #0B2E2A;
+  --irie-sand: #F6F0E6;
+  
+  /* Brand Colors */
+  --brand-green: #008080;
+  --brand-gold: #FFD700;
+  --brand-orange: #FF4500;
+  --ink: #0B1220;
+  --cream: #FFF8E8;
+}
+
+body {
+  font-family: 'Montserrat', 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+h1, h2, h3, p {
+  text-rendering: optimizeLegibility;
+}
+
+@media (max-width: 640px) {
+  h1 {
+    font-size: 2rem;
+    line-height: 1.2;
+  }
+  p {
+    font-size: 1rem;
+  }
+}
+
+/* Seamless marquee animation */
+@keyframes marquee {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: inline-block;
+  min-width: 200%;
+  animation: marquee 24s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee { 
+    animation: none; 
+    transform: translateX(0); 
+  }
+}
+
+/* Fade transitions for carousel */
+.transition-opacity { 
+  transition-duration: 600ms; 
+}
+
+body {
+  background: var(--irie-sand);
+  color: #121212;
+  background-image: url('/assets/wallpaper/likkle-wall.webp');
+  background-size: 400px;
+  background-repeat: repeat;
+}

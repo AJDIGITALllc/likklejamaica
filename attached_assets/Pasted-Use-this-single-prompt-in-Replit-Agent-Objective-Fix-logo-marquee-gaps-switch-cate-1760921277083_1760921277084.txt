@@ -1,0 +1,186 @@
+Use this single prompt in Replit Agent.
+
+---
+
+**Objective:**
+Fix logo marquee gaps, switch category icons to ImageKit, add mock social feed with CTAs, wire into homepage.
+
+**Repo layout:** `apps/web/src` contains `app/`, `components/`, `lib/`.
+
+### 1) Replace logo marquee (no gaps)
+
+**Edit:** `apps/web/src/components/LogoMarquee.tsx`
+
+```tsx
+import Image from "next/image";
+
+export default function LogoMarquee({
+  logos,
+  height = 56,
+  speedSec = 40,
+}: { logos: { src: string; alt: string }[]; height?: number; speedSec?: number }) {
+  const track = [...logos, ...logos]; // seamless 200% loop
+  return (
+    <div className="relative w-full overflow-hidden bg-black">
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-black to-transparent" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-32 bg-gradient-to-l from-black to-transparent" />
+      <div
+        className="flex animate-[marquee_linear_infinite]"
+        style={{ animationDuration: `${speedSec}s`, minWidth: "200%" }}
+      >
+        {track.map((l, i) => (
+          <div key={i} className="shrink-0 px-10">
+            <Image src={l.src} alt={l.alt} width={height * 3} height={height} style={{ height }} />
+          </div>
+        ))}
+      </div>
+      <style jsx>{`
+        @keyframes marquee {
+          from { transform: translateX(0); }
+          to   { transform: translateX(-50%); }
+        }
+      `}</style>
+    </div>
+  );
+}
+```
+
+### 2) Add ImageKit category icons
+
+**Create:** `apps/web/src/lib/categories.ts`
+
+```ts
+const IK = "https://ik.imagekit.io/audiojones";
+export const categories = [
+  { id: "food",   name: "Food",   icon: `${IK}/LIKKLE JAMAICAN ASSETS/Likkle__Jamaica_Icons_Folder/Food_Icon.png` },
+  { id: "drinks", name: "Drinks", icon: `${IK}/LIKKLE JAMAICAN ASSETS/Likkle__Jamaica_Icons_Folder/Drinks_Icon.png` },
+  { id: "events", name: "Events", icon: `${IK}/LIKKLE JAMAICAN ASSETS/Likkle__Jamaica_Icons_Folder/Events_Icon.png` },
+  { id: "stay",   name: "Stay",   icon: `${IK}/LIKKLE JAMAICAN ASSETS/Likkle__Jamaica_Icons_Folder/Stay_Icon.png` },
+  { id: "travel", name: "Travel", icon: `${IK}/LIKKLE JAMAICAN ASSETS/Likkle__Jamaica_Icons_Folder/Travel_Icon.png` },
+  { id: "nearby", name: "Nearby", icon: `${IK}/LIKKLE JAMAICAN ASSETS/Likkle__Jamaica_Icons_Folder/Nearby_Icon.png` },
+];
+```
+
+### 3) Update category UI to use images
+
+**Edit:** `apps/web/src/components/CategoryChips.tsx`
+Replace the icon rendering with:
+
+```tsx
+import Image from "next/image";
+import { categories } from "@/src/lib/categories";
+
+export default function CategoryChips({ onClick }:{ onClick?:(id:string)=>void }) {
+  return (
+    <div className="grid grid-cols-2 gap-6 md:grid-cols-3">
+      {categories.map(c => (
+        <button key={c.id} onClick={()=>onClick?.(c.id)}
+          className="rounded-2xl bg-black text-white p-8 shadow-[0_10px_30px_rgba(0,0,0,0.25)] hover:translate-x-1 hover:-translate-y-1 transition">
+          <div className="mx-auto mb-3 h-12 w-12 relative">
+            <Image src={`${c.icon}?tr=h-96,w-96,fo-auto,q-85`} alt={c.name} fill className="object-contain" />
+          </div>
+          <div className="font-semibold">{c.name}</div>
+        </button>
+      ))}
+    </div>
+  );
+}
+```
+
+### 4) Mock social feed with CTAs
+
+**Create:** `apps/web/src/lib/mockFeed.ts`
+
+```ts
+export type FeedItem = {
+  id: string;
+  media: string;
+  type: "image" | "video";
+  caption: string;
+  merchant: string;
+  ctaUrl: string;
+};
+const IK = "https://ik.imagekit.io/audiojones";
+
+export const mockFeed: FeedItem[] = [
+  {
+    id: "p1",
+    media: `${IK}/lj/seed/patty-vertical.jpg?tr=w-720,h-1280,fo-auto,q-85`,
+    type: "image",
+    caption: "Fresh patties baked hourly",
+    merchant: "Kingston Bites",
+    ctaUrl: "/merchant?m=kingston-bites",
+  },
+  {
+    id: "p2",
+    media: `${IK}/lj/seed/river-raft.mp4`,
+    type: "video",
+    caption: "Morning raft special",
+    merchant: "Martha Brae Rafting",
+    ctaUrl: "https://merchant.example/raft",
+  },
+];
+```
+
+**Edit CTA handler in** `apps/web/src/components/SocialFeedCarousel.tsx`
+Add at top:
+
+```tsx
+import { useRouter } from "next/navigation";
+```
+
+Add helper and use it for the Shop button:
+
+```tsx
+const router = useRouter();
+const go = (url:string) => url.startsWith("http") ? (window.location.href = url) : router.push(url);
+// In your card/button:
+<button className="lj-btn" onClick={()=>go(item.ctaUrl)}>Shop Now</button>
+```
+
+### 5) Wire feed into homepage
+
+**Edit:** `apps/web/src/app/page.tsx`
+Add imports:
+
+```tsx
+import SocialFeedCarousel from "@/src/components/SocialFeedCarousel";
+import { mockFeed } from "@/src/lib/mockFeed";
+```
+
+Render where the feed should appear:
+
+```tsx
+<section className="bg-black">
+  <SocialFeedCarousel items={mockFeed} />
+</section>
+```
+
+### 6) Restart server and verify
+
+```bash
+pkill -f "next dev" || true
+cd apps/web
+PORT=5001 pnpm exec next dev -H 0.0.0.0 -p 5001
+```
+
+Check:
+
+* `/` shows tighter logo loop, real category icons, social feed with working CTAs.
+
+### 7) Commit
+
+```bash
+git add apps/web/src/components/LogoMarquee.tsx \
+        apps/web/src/lib/categories.ts \
+        apps/web/src/lib/mockFeed.ts \
+        apps/web/src/components/CategoryChips.tsx \
+        apps/web/src/app/page.tsx
+git commit -m "UI polish: logo loop, real category icons, mock social feed with CTAs"
+git push origin replit-dev
+```
+
+**Notes:**
+
+* ImageKit hostname is already allowed in `next.config.js`.
+* If any import path fails, your base is `@/src/...` from `apps/web`.

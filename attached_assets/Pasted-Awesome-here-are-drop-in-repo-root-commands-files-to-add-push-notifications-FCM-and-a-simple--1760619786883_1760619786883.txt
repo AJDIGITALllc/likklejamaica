@@ -1,0 +1,386 @@
+Awesome — here are drop-in, repo-root commands + files to add push notifications (FCM) and a simple wallet (credits + hybrid checkout). These are PowerShell-safe (they create files with here-strings). Run from your repo root.
+
+⸻
+
+0) Install deps
+
+pnpm --filter @lj/functions add firebase-admin firebase-functions
+pnpm --filter @lj/mobile add expo-notifications expo-device
+pnpm --filter @lj/web add firebase
+
+Add to your envs later:
+	•	Web: NEXT_PUBLIC_FIREBASE_* already present + VAPID_PUBLIC_KEY for FCM web (optional for now).
+	•	Mobile: EXPO_PUBLIC_FIREBASE_* already present.
+
+⸻
+
+1) Firebase Functions
+
+1.1 functions/src/init.ts
+
+@'
+import * as admin from "firebase-admin";
+import * as functions from "firebase-functions";
+
+try { admin.app(); } catch { admin.initializeApp(); }
+
+export const db = admin.firestore();
+export { admin, functions };
+'@ | Set-Content functions/src/init.ts
+
+1.2 functions/src/notify.ts
+
+@'
+import { db, admin, functions } from "./init";
+
+/** Save Expo/FCM tokens under users/{uid}/deviceTokens/{token} from clients */
+
+export const onDealCreated = functions.firestore
+  .document("deals/{dealId}")
+  .onCreate(async (snap) => {
+    const deal = snap.data();
+    if (!deal) return;
+
+    // VERY SIMPLE fan-out: notify all users (replace with geo filter later)
+    const users = await db.collection("users").get();
+    const messages: admin.messaging.TokenMessage[] = [];
+
+    for (const u of users.docs) {
+      const tokens = await db.collection(`users/${u.id}/deviceTokens`).get();
+      tokens.forEach((tDoc) => {
+        messages.push({
+          token: tDoc.id,
+          notification: {
+            title: deal.title || "New local deal",
+            body: deal.subtitle || "Tap to view",
+          },
+          data: { dealId: snap.id, t: "deal" },
+        });
+      });
+    }
+
+    // Send in small batches
+    const chunks = Array.from({ length: Math.ceil(messages.length / 400) },
+      (_, i) => messages.slice(i * 400, (i + 1) * 400));
+    for (const batch of chunks) {
+      await admin.messaging().sendEach(batch);
+    }
+  });
+
+export const sendDealPush = functions.https.onCall(async (data, ctx) => {
+  if (!ctx.auth?.uid) throw new functions.https.HttpsError("unauthenticated", "Login required");
+  const { title, body, toUid } = data || {};
+  if (!title || !body || !toUid)
+    throw new functions.https.HttpsError("invalid-argument", "title, body, toUid are required");
+
+  const tokens = await db.collection(`users/${toUid}/deviceTokens`).get();
+  const res = await admin.messaging().sendEach(
+    tokens.docs.map((d) => ({
+      token: d.id,
+      notification: { title, body },
+      data: { t: "direct" },
+    }))
+  );
+  return { success: res.successCount, failure: res.failureCount };
+});
+'@ | Set-Content functions/src/notify.ts
+
+1.3 functions/src/wallet.ts
+
+@'
+import { db, admin, functions } from "./init";
+
+const now = () => admin.firestore.FieldValue.serverTimestamp();
+
+async function getBalance(uid: string) {
+  const doc = await db.collection("wallets").doc(uid).get();
+  return (doc.data()?.balanceCents as number) || 0;
+}
+
+export const transferCredits = functions.https.onCall(async (data, ctx) => {
+  const from = ctx.auth?.uid;
+  const { toUid, amountCents } = data || {};
+  if (!from) throw new functions.https.HttpsError("unauthenticated", "Login required");
+  if (!toUid || !Number.isInteger(amountCents) || amountCents <= 0)
+    throw new functions.https.HttpsError("invalid-argument", "toUid and positive amountCents required");
+
+  const fromRef = db.collection("wallets").doc(from);
+  const toRef = db.collection("wallets").doc(toUid);
+  const txRef = db.collection("wallet_tx").doc();
+
+  await db.runTransaction(async (trx) => {
+    const f = (await trx.get(fromRef)).data() || { balanceCents: 0 };
+    if (f.balanceCents < amountCents)
+      throw new functions.https.HttpsError("failed-precondition", "Insufficient wallet balance");
+
+    trx.set(fromRef, { balanceCents: f.balanceCents - amountCents }, { merge: true });
+
+    const t = (await trx.get(toRef)).data() || { balanceCents: 0 };
+    trx.set(toRef, { balanceCents: (t.balanceCents || 0) + amountCents }, { merge: true });
+
+    trx.set(txRef, {
+      type: "transfer", fromUid: from, toUid, amountCents, createdAt: now(),
+    });
+  });
+
+  return { ok: true };
+});
+
+export const walletSpend = functions.https.onCall(async (data, ctx) => {
+  const uid = ctx.auth?.uid;
+  const { orderId, amountCents } = data || {};
+  if (!uid) throw new functions.https.HttpsError("unauthenticated", "Login required");
+  if (!orderId || !Number.isInteger(amountCents) || amountCents <= 0)
+    throw new functions.https.HttpsError("invalid-argument", "orderId & amountCents required");
+
+  const wRef = db.collection("wallets").doc(uid);
+  const txRef = db.collection("wallet_tx").doc();
+
+  await db.runTransaction(async (trx) => {
+    const w = (await trx.get(wRef)).data() || { balanceCents: 0 };
+    if (w.balanceCents < amountCents)
+      throw new functions.https.HttpsError("failed-precondition", "Insufficient balance");
+
+    trx.set(wRef, { balanceCents: w.balanceCents - amountCents }, { merge: true });
+    trx.set(txRef, {
+      type: "spend", uid, orderId, amountCents, createdAt: now(),
+    });
+    trx.set(db.collection("orders").doc(orderId), { walletAppliedCents: amountCents }, { merge: true });
+  });
+
+  return { ok: true };
+});
+
+export const walletBalance = functions.https.onCall(async (_data, ctx) => {
+  const uid = ctx.auth?.uid;
+  if (!uid) throw new functions.https.HttpsError("unauthenticated", "Login required");
+  return { balanceCents: await getBalance(uid) };
+});
+'@ | Set-Content functions/src/wallet.ts
+
+1.4 Export from functions/src/index.ts
+
+@'
+export * from "./notify";
+export * from "./wallet";
+'@ | Set-Content functions/src/index.ts
+
+
+⸻
+
+2) Firestore Rules (minimal additions)
+
+@'
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/deviceTokens/{token} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if request.auth != null && request.auth.uid == uid;
+    }
+    match /wallets/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false; // server updates only
+    }
+    match /wallet_tx/{id} {
+      allow read: if request.auth != null; // or restrict to owner(s)
+      allow write: if false;
+    }
+  }
+}
+'@ | Set-Content firestore.rules
+
+
+⸻
+
+3) Mobile (Expo) — register device token
+
+3.1 apps/mobile/lib/notifications.ts
+
+@'
+import * as Notifications from "expo-notifications";
+import * as Device from "expo-device";
+import { Platform } from "react-native";
+import { getAuth } from "firebase/auth";
+import { getFirestore, doc, setDoc } from "firebase/firestore";
+
+export async function registerPushToken() {
+  if (!Device.isDevice) return;
+  const { status: existing } = await Notifications.getPermissionsAsync();
+  let finalStatus = existing;
+  if (existing !== "granted") {
+    const { status } = await Notifications.requestPermissionsAsync();
+    finalStatus = status;
+  }
+  if (finalStatus !== "granted") return;
+
+  const token = (await Notifications.getExpoPushTokenAsync()).data;
+  const uid = getAuth().currentUser?.uid;
+  if (!uid) return;
+  const db = getFirestore();
+  await setDoc(doc(db, `users/${uid}/deviceTokens/${token}`), {
+    platform: Platform.OS, createdAt: Date.now(),
+  });
+}
+'@ | Set-Content apps/mobile/lib/notifications.ts
+
+3.2 Call it on login or app start (example)
+
+@'
+import { useEffect } from "react";
+import { registerPushToken } from "../lib/notifications";
+import { getAuth, onAuthStateChanged } from "firebase/auth";
+
+export function useRegisterPushOnLogin() {
+  useEffect(() => {
+    const off = onAuthStateChanged(getAuth(), (u) => { if (u) registerPushToken(); });
+    return () => off();
+  }, []);
+}
+'@ | Set-Content apps/mobile/hooks/useRegisterPushOnLogin.ts
+
+Use the hook in your mobile root/layout.
+
+⸻
+
+4) Web — FCM setup (optional for later)
+
+4.1 Service worker (FCM)
+
+@'
+importScripts("https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js");
+importScripts("https://www.gstatic.com/firebasejs/10.14.0/firebase-messaging-compat.js");
+
+firebase.initializeApp({
+  apiKey: self.CONFIG_API_KEY,
+  authDomain: self.CONFIG_AUTH_DOMAIN,
+  projectId: self.CONFIG_PROJECT_ID,
+  messagingSenderId: self.CONFIG_MESSAGING_SENDER_ID,
+  appId: self.CONFIG_APP_ID,
+});
+
+const messaging = firebase.messaging();
+'@ | Set-Content apps/web/public/firebase-messaging-sw.js
+
+4.2 Token registration (client util)
+
+@'
+"use client";
+import { getMessaging, getToken, onMessage, isSupported } from "firebase/messaging";
+import { getAuth } from "firebase/auth";
+import { getFirestore, doc, setDoc } from "firebase/firestore";
+
+export async function registerWebPushToken(vapidKey?: string) {
+  if (!(await isSupported())) return;
+  const messaging = getMessaging();
+  const token = await getToken(messaging, vapidKey ? { vapidKey } : undefined);
+  const uid = getAuth().currentUser?.uid;
+  if (!token || !uid) return;
+  const db = getFirestore();
+  await setDoc(doc(db, `users/${uid}/deviceTokens/${token}`), {
+    platform: "web", createdAt: Date.now(),
+  });
+  onMessage(messaging, (p) => console.log("FCM foreground:", p));
+}
+'@ | Set-Content apps/web/src/lib/fcm.ts
+
+Call registerWebPushToken(process.env.NEXT_PUBLIC_VAPID_KEY) after login.
+
+⸻
+
+5) Wallet UI (very light)
+
+5.1 Mobile screen apps/mobile/app/wallet/index.tsx
+
+@'
+import React, { useEffect, useState } from "react";
+import { View, Text, Button } from "react-native";
+import { httpsCallable, getFunctions } from "firebase/functions";
+
+export default function WalletScreen() {
+  const [bal, setBal] = useState<number>(0);
+  const fx = getFunctions();
+  const refresh = async () => {
+    const res: any = await httpsCallable(fx, "walletBalance")();
+    setBal(res.data.balanceCents || 0);
+  };
+  useEffect(() => { refresh(); }, []);
+  return (
+    <View style={{ padding: 16 }}>
+      <Text style={{ fontSize: 20, fontWeight: "600" }}>My Wallet</Text>
+      <Text style={{ marginVertical: 12 }}>Balance: ${(bal/100).toFixed(2)}</Text>
+      <Button title="Refresh" onPress={refresh} />
+    </View>
+  );
+}
+'@ | Set-Content "apps/mobile/app/wallet/index.tsx"
+
+5.2 Web page apps/web/src/app/wallet/page.tsx
+
+@'
+"use client";
+import { useEffect, useState } from "react";
+import { httpsCallable, getFunctions } from "firebase/functions";
+
+export default function WalletPage() {
+  const [bal, setBal] = useState<number>(0);
+  useEffect(() => {
+    (async () => {
+      const res: any = await httpsCallable(getFunctions(), "walletBalance")();
+      setBal(res.data.balanceCents || 0);
+    })();
+  }, []);
+  return (
+    <div style={{ maxWidth: 480, margin: "40px auto" }}>
+      <h2>My Wallet</h2>
+      <p>Balance: ${(bal/100).toFixed(2)}</p>
+      <button onClick={async () => {
+        const res: any = await httpsCallable(getFunctions(), "walletBalance")();
+        setBal(res.data.balanceCents || 0);
+      }}>Refresh</button>
+    </div>
+  );
+}
+'@ | Set-Content apps/web/src/app/wallet/page.tsx
+
+
+⸻
+
+6) Hybrid checkout (wallet first, Stripe for remainder)
+
+In your existing web checkout action, before calling checkoutCreate:
+
+@'
+import { httpsCallable, getFunctions } from "firebase/functions";
+
+async function payWithWalletFirst(orderId: string, totalCents: number) {
+  const fx = getFunctions();
+  const balRes: any = await httpsCallable(fx, "walletBalance")();
+  const bal = balRes.data.balanceCents || 0;
+
+  const walletUse = Math.min(bal, totalCents);
+  if (walletUse > 0) {
+    await httpsCallable(fx, "walletSpend")({ amountCents: walletUse, orderId });
+  }
+  const remaining = totalCents - walletUse;
+  return { remaining, walletUse };
+}
+'@ | Set-Content apps/web/src/lib/walletCheckout.ts
+
+Use it inside your submit flow; if remaining > 0, proceed with Stripe as you already do.
+
+⸻
+
+7) Run locals
+
+pnpm --filter @lj/functions build
+firebase emulators:start --only functions,firestore,auth
+# separate shells:
+pnpm --filter @lj/web dev
+pnpm --filter @lj/mobile start
+
+
+⸻
+
+That’s the full, minimal set to send pushes, store tokens, show a wallet, and spend wallet credits before Stripe.
+If you want, I can also output a tiny PR checklist next.

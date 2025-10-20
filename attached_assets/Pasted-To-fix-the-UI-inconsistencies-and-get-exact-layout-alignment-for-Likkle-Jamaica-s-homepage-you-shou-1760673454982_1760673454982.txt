@@ -1,0 +1,49 @@
+To fix the UI inconsistencies and get exact layout alignment for Likkle Jamaica’s homepage, you should first move to a clean wireframe phase that defines spacing, color contrast, and card hierarchy before touching code.
+
+Here is the minimal corrective design plan based on your screenshots and the strategic analysis files ￼ ￼ ￼:
+
+⸻
+
+🔧 Immediate UI Fixes
+
+Color Scheme
+	•	Replace blue background in menu and footer with #000000 (black).
+	•	Keep buttons in black with white or gold text for contrast (#FFD700).
+	•	Maintain white cards with subtle shadow (rgba(0,0,0,0.1)).
+
+Logo Carousel
+	•	Use black background with gradient fade left/right (linear-gradient(90deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 15%, rgba(0,0,0,0) 85%, rgba(0,0,0,1) 100%)).
+	•	Add infinite loop animation with smooth scroll effect (CSS keyframes).
+
+Hero Section
+	•	Font weight: 900
+	•	Font family: Poppins ExtraBold or Montserrat Black.
+	•	Hero background: 3D “Likkle Jamaica” embossed logo pattern (low opacity 0.05) for subtle depth.
+	•	Keep main headline centered; subheader max width 600 px.
+
+Buttons
+	•	Primary: Black background, gold text (#FFD700).
+	•	Secondary: White background, black text.
+
+⸻
+
+🧩 Homepage Wireframe Layout
+
+Section	Layout Description
+Hero Carousel	Full-width video slides (MP4), bold copy overlay, CTA button center-aligned
+Top Merchants / Trending Deals	3–4 horizontal scroll cards, background #111111, white text
+Feature Deals (Card Design)	Use uniform white cards with gold accent borders
+Categories (Food, Drinks, Stay, Events)	Icon grid (4 × 2), 2D festive Caribbean icons
+Community Stories / Local Favorites	Carousel layout with creator POV-style images
+CTA Section	Black background, white copy: “Join the Movement”
+Footer	Black background, white text links, social icons @likklejamaica
+
+
+⸻
+
+📐 Next Step
+
+Create a wireframe mockup (16:9) showing these sections visually before coding.
+If you confirm, I’ll generate a Figma-ready or PNG wireframe layout (black-gold theme) labeled section by section for your developer handoff.
+
+Proceed with wireframe generation?

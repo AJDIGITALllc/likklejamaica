@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { auth } from "@/src/lib/firebase";
+import Navigation from "@/components/Navigation";
+import { auth } from "@/lib/firebase";
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
@@ -25,6 +26,11 @@ export default function AuthPage() {
     if (!recaptcha.current && recaptchaDiv.current) {
       recaptcha.current = new RecaptchaVerifier(auth, recaptchaDiv.current, { size: "invisible" });
     }
+    return () => {
+      if (recaptcha.current) {
+        recaptcha.current.clear();
+      }
+    };
   }, []);
 
   const doEmailSignUp = async () => {
@@ -50,8 +56,10 @@ export default function AuthPage() {
   };
 
   return (
-    <main className="p-6 max-w-md space-y-8">
-      <h1 className="text-2xl font-bold">Sign in</h1>
+    <div className="min-h-screen bg-gray-50">
+      <Navigation />
+      <main className="max-w-md mx-auto p-6 space-y-8 mt-8">
+        <h1 className="text-3xl font-bold text-center">Sign In</h1>
 
       <section className="space-y-2">
         <h2 className="font-semibold">Email</h2>
@@ -80,5 +88,6 @@ export default function AuthPage() {
         <p className="text-xs opacity-70">For the Auth Emulator, add a test phone in Emulator UI → Authentication → Phone.</p>
       </section>
     </main>
+    </div>
   );
 }

@@ -24,3 +24,45 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Likkle Jamaica Global Button */
+.lj-btn {
+  padding: 1.1em 2em;
+  border: 2px solid #000000;
+  font-size: 15px;
+  color: #000000;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s;
+  border-radius: 12px;
+  background-color: #FFD34F;
+  font-weight: bolder;
+  box-shadow: 0 2px 0 2px #000000;
+}
+
+.lj-btn:before {
+  content: "";
+  position: absolute;
+  width: 100px;
+  height: 120%;
+  background-color: #187A3C;
+  top: 50%;
+  transform: skewX(30deg) translate(-150%, -50%);
+  transition: all 0.5s;
+}
+
+.lj-btn:hover {
+  background-color: #000000;
+  color: #FFFFFF;
+  box-shadow: 0 2px 0 2px #187A3C;
+}
+
+.lj-btn:hover::before {
+  transform: skewX(30deg) translate(150%, -50%);
+  transition-delay: 0.1s;
+}
+
+.lj-btn:active {
+  transform: scale(0.95);
+}

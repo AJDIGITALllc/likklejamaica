@@ -27,6 +27,10 @@ export const checkoutCreate = functions.https.onRequest(
       }
       const item = snap.data() as any;
       const amount = Math.round(Number(item.price || 0) * 100);
+      if (amount <= 0) {
+        res.status(400).json({ error: "invalid amount" });
+        return;
+      }
 
       const pi = await stripe.paymentIntents.create({
         amount,
@@ -147,3 +151,37 @@ export const redemptionVerify = functions.https.onRequest(
   }
 );
 export { rebuildFeed } from './rebuildFeed';
+
+// Revenue-sharing functions
+export { checkoutCreate as checkoutCreateRevShare } from "./checkoutCreate";
+export { stripeWebhook as stripeWebhookRevShare } from "./stripeWebhook";
+
+// Geo-targeting and smart recommendations
+export { recommendNearby, onOrderWrite } from "./geo";
+
+// Push notifications and wallet
+export { onDealCreated, sendDealPush } from "./notify";
+export { transferCredits, walletSpend, walletBalance } from "./wallet";
+
+// Promotional campaigns and referrals
+export { 
+  awardCampaignCredits, 
+  awardWelcomeBonus, 
+  awardFirstPurchaseBonus,
+  schedulePushNotification,
+  processScheduledNotifications 
+} from "./campaigns";
+
+export {
+  generateReferralCode,
+  applyReferralCode,
+  getReferralStats
+} from "./referrals";
+
+// Social features (likes, reviews, shares, carousel)
+export {
+  toggleLike,
+  addReview,
+  recordShare,
+  getPartnerCarousel
+} from "./social";

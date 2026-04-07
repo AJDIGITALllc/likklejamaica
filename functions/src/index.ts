@@ -4,9 +4,14 @@ import Stripe from "stripe";
 import { ulid } from "ulid";
 import QRCode from "qrcode";
 
-admin.initializeApp();
-const db = admin.firestore();
+import { logChatIntent } from './chat';
 
+// Initialize admin once for the functions runtime
+if (!admin.apps.length) {
+  admin.initializeApp();
+}
+
+const db = admin.firestore();
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string, { apiVersion: "2024-06-20" });
 
 // POST /api/checkout/create
@@ -146,4 +151,6 @@ export const redemptionVerify = functions.https.onRequest(
     }
   }
 );
-export { rebuildFeed } from './rebuildFeed';
+
+export { logChatIntent };
+export { logChatIntent };

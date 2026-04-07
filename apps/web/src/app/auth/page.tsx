@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { auth } from "@/src/lib/firebase";
+import { auth } from "@/lib/firebase";
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
@@ -18,12 +18,12 @@ export default function AuthPage() {
   const [confirm, setConfirm] = useState<ConfirmationResult|null>(null);
   const [errP, setErrP] = useState<string>("");
   const recaptchaDiv = useRef<HTMLDivElement>(null);
-  const recaptcha = useRef<RecaptchaVerifier>();
+  const recaptcha = useRef<RecaptchaVerifier | null>(null);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (!recaptcha.current && recaptchaDiv.current) {
-      recaptcha.current = new RecaptchaVerifier(auth, recaptchaDiv.current, { size: "invisible" });
+    if (!recaptcha.current && typeof window !== 'undefined') {
+      // initialize once for the page; empty options are fine for basic usage
+      recaptcha.current = new RecaptchaVerifier(auth, 'recaptcha-container', {});
     }
   }, []);
 
@@ -76,7 +76,7 @@ export default function AuthPage() {
           </div>
         )}
         {errP && <div className="text-red-600 text-sm">{errP}</div>}
-        <div ref={recaptchaDiv} id="recaptcha-container" />
+        <div id="recaptcha-container" />
         <p className="text-xs opacity-70">For the Auth Emulator, add a test phone in Emulator UI → Authentication → Phone.</p>
       </section>
     </main>

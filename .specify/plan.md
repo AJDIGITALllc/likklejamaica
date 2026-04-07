@@ -23,4 +23,11 @@ Parallel tasks
 Milestones & dependencies
 - Stripe Connect sandbox before M2.
 - Algolia indexing when M4 begins (requires stable deal schema).
-- KYC validation rules defined prior to M1 sign-off.
+- KYC validation rules defined prior to M1 sign-off.## Linked Docs
+- [docs/BUILD_STATUS.md](../docs/BUILD_STATUS.md)
+- [docs/DEPLOYMENT_CHECKLIST.md](../docs/DEPLOYMENT_CHECKLIST.md)
+- [docs/NEXT_PHASE_PLAN.md](../docs/NEXT_PHASE_PLAN.md)
+## Linked Docs
+- [docs/BUILD_STATUS.md](../docs/BUILD_STATUS.md)
+- [docs/DEPLOYMENT_CHECKLIST.md](../docs/DEPLOYMENT_CHECKLIST.md)
+- [docs/NEXT_PHASE_PLAN.md](../docs/NEXT_PHASE_PLAN.md)
